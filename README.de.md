@@ -8,7 +8,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16446/badge)](https://www.bestpractices.dev/projects/16446)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/16446/baseline)](https://www.bestpractices.dev/projects/16446)
 [![REUSE](https://api.reuse.software/badge/github.com/Dennis-Otto/dennis-otto.github.io)](https://api.reuse.software/info/github.com/Dennis-Otto/dennis-otto.github.io)
-[![Lizenz: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Lizenz: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
 [![Issues: Triage durch den Issue-Assistenten](https://img.shields.io/badge/issues-triaged%20by%20issue%20assistant-blue)](https://dennis-otto.github.io/issue-assistant/de/)
 [![Sponsern](https://img.shields.io/badge/sponsor-%E2%99%A5-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Dennis-Otto)
 
@@ -108,4 +108,4 @@ Eine Frage, ein Problem oder eine Idee zu einem Projekt gehört in die Issues se
 
 ## Lizenz
 
-MIT; siehe [LICENSE](LICENSE). Jede Datei nennt ihre Lizenz in der maschinenlesbaren Form von [REUSE](https://reuse.software).
+AGPL-3.0-or-later; siehe [LICENSE](LICENSE). Jede Datei nennt ihre Lizenz in der maschinenlesbaren Form von [REUSE](https://reuse.software).
