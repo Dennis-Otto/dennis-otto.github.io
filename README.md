@@ -8,7 +8,7 @@
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16446/badge)](https://www.bestpractices.dev/projects/16446)
 [![OpenSSF Baseline](https://www.bestpractices.dev/projects/16446/baseline)](https://www.bestpractices.dev/projects/16446)
 [![REUSE](https://api.reuse.software/badge/github.com/Dennis-Otto/dennis-otto.github.io)](https://api.reuse.software/info/github.com/Dennis-Otto/dennis-otto.github.io)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
 [![issues: triaged by issue assistant](https://img.shields.io/badge/issues-triaged%20by%20issue%20assistant-blue)](https://dennis-otto.github.io/issue-assistant/)
 [![Sponsor](https://img.shields.io/badge/sponsor-%E2%99%A5-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/Dennis-Otto)
 
@@ -220,7 +220,7 @@ The pictures of the website and of this README come from scripts, so that a new 
 | `bash scripts/screenshots.sh` | The pictures of the cards, with `scripts/project-pictures.sh` first, and those of the website in this README and on the About pages, each in the light and in the dark colors, as a reader first sees it: the home page at 1280×800 pixels, `docs/images/website-light.png` and `website-dark.png` at the top of this README, and the German one, `website-light.de.webp` and `website-dark.de.webp`, at the top of [README.de.md](README.de.md); the [home page on a phone](#the-home-page), 375×812, and the [Trust page](#the-trust-page) as lossless WebPs, `website-phone-*.webp` and `website-trust-*.webp`; and [the search of every project](#one-search-for-every-website) as an animated WebP that plays once and stays on its last frame, `search-*.webp`, with that frame as the still for a reader who prefers reduced motion, `search-still-*.webp`, and the same of the German home page as `search-*.de.webp` and `search-still-*.de.webp`, which the German About page shows at the addresses of the English ones. It builds the website strictly, serves it on the loopback of a container of Playwright's image without a network, and [scripts/screenshots.py](scripts/screenshots.py) drives the headless Chromium of the image through the DevTools protocol, with the standard library of Python alone: each picture in a browser context of its own, in its size, its color scheme and with reduced motion, taken once the page has settled, and the search typed a letter at a time, a frame for each. Pillow from `.venv-docs` turns the screenshots into the WebPs. The screenshot bot runs it on its own; run it yourself to see what a change of the home page, of a project or of the theme changes, and describe what the pictures show in their `alt`, the one at the top of this README when the first group changes. The website leaves out the pictures that only the READMEs show, `website-*`. |
 | `bash scripts/social-preview.sh` | `.github/social-preview.png`, the picture of links to this repository, from [.github/social-preview.html](.github/social-preview.html): the monogram and a collage of the pictures of the projects. Upload it under *Settings → General → Social preview*. |
 
-[REUSE.toml](REUSE.toml) gives every file the MIT license of this repository, and REUSE adds that license to the one of a `.license` file instead of replacing it. So `reuse spdx` names both licenses for each picture of a project, until the blueprint, which owns REUSE.toml, lets a `.license` file win.
+[REUSE.toml](REUSE.toml) gives every file the AGPL-3.0-or-later license of this repository, and REUSE adds that license to the one of a `.license` file instead of replacing it. So `reuse spdx` names both licenses for each picture of a project, until the blueprint, which owns REUSE.toml, lets a `.license` file win.
 
 #### The pictures renew themselves
 
@@ -481,4 +481,4 @@ A question, a problem or an idea about a project belongs to the issues of its ow
 
 ## License
 
-MIT; see [LICENSE](LICENSE). Every file names its license in the machine-readable form of [REUSE](https://reuse.software).
+AGPL-3.0-or-later; see [LICENSE](LICENSE). Every file names its license in the machine-readable form of [REUSE](https://reuse.software).
