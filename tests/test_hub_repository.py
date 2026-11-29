@@ -600,12 +600,12 @@ def test_the_catalog_names_the_license_and_the_platform_of_every_repository() ->
     projects = hub.reader.load(ROOT).projects
 
     assert {p.slug: (p.license, p.platform) for p in projects} == {
-        "homedarts-for-autodarts": ("MIT", "Home Assistant"),
-        "player-switch-for-autodarts": ("MIT", "Chrome, Edge, Firefox"),
+        "homedarts-for-autodarts": ("AGPL-3.0-or-later", "Home Assistant"),
+        "player-switch-for-autodarts": ("AGPL-3.0-or-later", "Chrome, Edge, Firefox"),
         "paperless-sync": ("AGPL-3.0-or-later", "Nextcloud"),
         "paperless-unified-search": ("AGPL-3.0-or-later", "Nextcloud"),
-        "issue-assistant": ("MIT", "GitHub Actions"),
-        "repo-pager": ("MIT", "Cloudflare Workers"),
+        "issue-assistant": ("AGPL-3.0-or-later", "GitHub Actions"),
+        "repo-pager": ("AGPL-3.0-or-later", "Cloudflare Workers"),
         "repo-blueprint": ("MIT-0", "Copier"),
         "dashboard": (None, None),
     }

@@ -308,7 +308,7 @@ heading.de = "Für Maintainer auf GitHub"
 [[project]]
 slug = "homedarts-for-autodarts"
 repo = "Dennis-Otto/homedarts-for-autodarts"
-license = "MIT"
+license = "AGPL-3.0-or-later"
 platform = "Home Assistant"
 bestpractices = 14935
 asset = "homedarts.zip"
@@ -347,7 +347,7 @@ former = ["ha-autodarts"]
 [[project]]
 slug = "player-switch-for-autodarts"
 repo = "Dennis-Otto/player-switch-for-autodarts"
-license = "MIT"
+license = "AGPL-3.0-or-later"
 platform = "Chrome, Edge, Firefox"
 bestpractices = 15866
 # The zip that Firefox and an unpacked install load, with the version in its name.
@@ -461,7 +461,7 @@ docs.de = "https://dennis-otto.github.io/paperless-unified-search/de/"
 [[project]]
 slug = "issue-assistant"
 repo = "Dennis-Otto/issue-assistant"
-license = "MIT"
+license = "AGPL-3.0-or-later"
 platform = "GitHub Actions"
 bestpractices = 15278
 # Its workflows run on the runners of GitHub, the analysis with one of these engines.
@@ -495,7 +495,7 @@ docs.de = "https://dennis-otto.github.io/issue-assistant/de/"
 [[project]]
 slug = "repo-pager"
 repo = "Dennis-Otto/repo-pager"
-license = "MIT"
+license = "AGPL-3.0-or-later"
 platform = "Cloudflare Workers"
 bestpractices = 16429
 # It runs as a Worker on Cloudflare and writes through a bot of Telegram, each on

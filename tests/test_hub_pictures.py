@@ -148,7 +148,7 @@ def test_the_script_writes_the_pages_of_the_pictures_that_the_hub_draws(
         [
             "Dennis-Otto/repo-pager",
             "docs/images/projects/de/repo-pager.webp",
-            "MIT",
+            "AGPL-3.0-or-later",
             "pages/repo-pager.de.html",
         ],
         [

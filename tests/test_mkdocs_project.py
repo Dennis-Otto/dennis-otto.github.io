@@ -263,7 +263,7 @@ def test_the_script_lists_the_pictures_for_the_script_that_makes_them(
     assert lines[0] == (
         "Dennis-Otto/homedarts-for-autodarts "
         f"{raw}/Dennis-Otto/homedarts-for-autodarts/HEAD/.github/social-preview.png "
-        "docs/images/projects/homedarts-for-autodarts.webp MIT"
+        "docs/images/projects/homedarts-for-autodarts.webp AGPL-3.0-or-later"
     )
     assert lines[2] == (
         "Dennis-Otto/paperless-sync "
@@ -273,7 +273,7 @@ def test_the_script_lists_the_pictures_for_the_script_that_makes_them(
     assert lines[5] == (
         "Dennis-Otto/repo-pager "
         f"{raw}/Dennis-Otto/repo-pager/HEAD/.github/social-preview.png "
-        "docs/images/projects/repo-pager.webp MIT"
+        "docs/images/projects/repo-pager.webp AGPL-3.0-or-later"
     )
     assert len(lines) == 7
 
