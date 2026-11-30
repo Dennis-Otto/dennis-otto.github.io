@@ -94,7 +94,7 @@ jobs:
       # store of the artifacts through results-receiver. Without sudo and Docker,
       # no step can lift the block.
       - name: Block every host that the job doesn't need
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -264,7 +264,7 @@ jobs:
       # artifacts through results-receiver. Without sudo and Docker, no step can lift
       # the block.
       - name: Block every host that the job doesn't need
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -347,7 +347,7 @@ jobs:
       - name: Create a token of the release app
         id: app
         if: steps.release-app.outputs.ready == 'true'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.RELEASE_AUTOMATION_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_AUTOMATION_PRIVATE_KEY }}
@@ -411,7 +411,7 @@ jobs:
       # that gh asks, api.github.com, and runs without sudo and Docker, as the job
       # catalog does. It checks out nothing.
       - name: Block every host that the job doesn't need
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -468,7 +468,7 @@ jobs:
       # the watch reads the live websites at dennis-otto.github.io, the data of the
       # dashboard among them. Without sudo and Docker, no step can lift the block.
       - name: Block every host that the job doesn't need
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
         with:
           egress-policy: block
           allowed-endpoints: >
