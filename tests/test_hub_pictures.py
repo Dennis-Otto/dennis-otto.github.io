@@ -143,7 +143,7 @@ def test_the_script_writes_the_pages_of_the_pictures_that_the_hub_draws(
     assert hooks.main(["--drawings", "pages"], tmp_path) == 0
 
     lines = capsys.readouterr().out.splitlines()
-    assert len(lines) == 7
+    assert len(lines) == 8
     assert [line.split()[:4] for line in lines[-2:]] == [
         [
             "Dennis-Otto/repo-pager",

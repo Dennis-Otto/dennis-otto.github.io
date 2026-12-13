@@ -1,6 +1,6 @@
 flowchart TB
     accTitle: How the projects belong together
-    accDescr: The tools for maintainers are on top. Repo Blueprint makes every repository, also those of the issue assistant and of Repo Pager, and brings each of its releases to all of them; the issue assistant triages the issues of every repository, Repo Pager reports what needs its maintainer, such as a failed run, and the repository dashboard shows the state of each. Below them are the apps, each with what it connects to. HomeDarts for Autodarts brings an Autodarts board into Home Assistant, and Player Switch for Autodarts switches the players of a shared board in the browser. Paperless Sync brings the documents of Paperless-ngx into Nextcloud as an archive, and Paperless Unified Search brings the search of Paperless-ngx into that of Nextcloud, where a result opens the file that Paperless Sync brought.
+    accDescr: The tools for maintainers are on top. Repo Blueprint makes every repository, also those of the issue assistant and of Repo Pager, and brings each of its releases to all of them; the issue assistant triages the issues of every repository, Repo Pager reports what needs its maintainer, such as a failed run, and the repository dashboard shows the state of each. Below them are the apps, each with what it connects to. HomeDarts for Autodarts brings an Autodarts board into Home Assistant, and Player Switch for Autodarts switches the players of a shared board in the browser. Paperless Sync brings the documents of Paperless-ngx into Nextcloud as an archive, and Paperless Unified Search brings the search of Paperless-ngx into that of Nextcloud, where a result opens the file that Paperless Sync brought. Promptline lets Claude Code or Codex draw a design for an xTool X1 laser, O1 printer or C1 cutter, checks it and builds it in 3D, and hands it to xTool Studio, which runs the machine.
 
     subgraph maintainers["Tools for maintainers"]
         direction TB
@@ -34,7 +34,15 @@ flowchart TB
             paperless --> paperless-sync & paperless-unified-search
             paperless-sync & paperless-unified-search --> nextcloud
         end
-        darts ~~~ archive
+        subgraph workshop["For an xTool machine"]
+            direction TB
+            agent(["Claude Code or Codex"])
+            promptline["Promptline<br>the design, checked<br>and built in 3D"]
+            xtool(["xTool Studio and<br>the X1, O1 or C1"])
+            agent --> promptline
+            promptline --> xtool
+        end
+        darts ~~~ archive ~~~ workshop
     end
 
     maintainers == "make and look after<br>every repository" ==> apps
@@ -43,5 +51,5 @@ flowchart TB
     classDef person fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
     classDef done fill:#16a34a2e,stroke:#16a34a,stroke-width:2px
     class repo-blueprint,issue-assistant,repo-pager,dashboard bot
-    class board,homeassistant,browser,paperless,nextcloud person
-    class homedarts-for-autodarts,player-switch-for-autodarts,paperless-sync,paperless-unified-search done
+    class board,homeassistant,browser,paperless,nextcloud,agent,xtool person
+    class homedarts-for-autodarts,player-switch-for-autodarts,paperless-sync,paperless-unified-search,promptline done

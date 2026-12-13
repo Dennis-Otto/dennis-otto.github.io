@@ -15,6 +15,9 @@ contact_links:
   - name: "Paperless Unified Search: a problem or an idea"
     url: https://github.com/Dennis-Otto/paperless-unified-search/issues/new/choose
     about: The search of Paperless-ngx in the search of Nextcloud has its own issues.
+  - name: "Promptline: a problem or an idea"
+    url: https://github.com/Dennis-Otto/promptline/issues/new/choose
+    about: The desktop app that designs for the xTool X1, O1 and C1 with Claude Code or Codex has its own issues.
   - name: "Issue assistant: a problem or an idea"
     url: https://github.com/Dennis-Otto/issue-assistant/issues/new/choose
     about: The GitHub Action that looks after the issues of a repository has its own issues.

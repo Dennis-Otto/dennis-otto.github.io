@@ -125,6 +125,7 @@ def test_the_search_of_the_address_has_every_project_website() -> None:
         "player-switch-for-autodarts/",
         "paperless-sync/",
         "paperless-unified-search/",
+        "promptline/",
         "issue-assistant/",
         "repo-pager/",
         "repo-blueprint/",
@@ -595,6 +596,7 @@ def test_the_search_of_the_address_adds_every_project_website(
         "player-switch-for-autodarts/",
         "paperless-sync/",
         "paperless-unified-search/",
+        "promptline/",
         "issue-assistant/",
         "repo-pager/",
         "repo-blueprint/",
@@ -609,6 +611,8 @@ def test_the_search_of_the_address_adds_every_project_website(
         ("player-switch-for-autodarts/index.html#a", "A"),
         ("paperless-unified-search/index.html", "Paperless Unified Search › Home"),
         ("paperless-unified-search/index.html#a", "A"),
+        ("promptline/index.html", "Promptline › Home"),
+        ("promptline/index.html#a", "A"),
         ("repo-pager/index.html", "Repo Pager › Home"),
         ("repo-pager/index.html#a", "A"),
         ("repo-blueprint/index.html", "Repo Blueprint › Home"),
@@ -622,7 +626,7 @@ def test_the_search_of_the_address_adds_every_project_website(
     assert guides == {slug: [] for slug in slugs}
     # Not a warning, which would fail the strict build.
     assert sorted((record.levelno, record.message) for record in caplog.records) == [
-        (logging.INFO, "The search adds 10 entries of 5 of the 7 project websites."),
+        (logging.INFO, "The search adds 12 entries of 6 of the 8 project websites."),
         *(
             (
                 logging.INFO,
@@ -633,6 +637,7 @@ def test_the_search_of_the_address_adds_every_project_website(
                 "homedarts-for-autodarts",
                 "paperless-unified-search",
                 "player-switch-for-autodarts",
+                "promptline",
                 "repo-blueprint",
                 "repo-pager",
             )
@@ -1118,7 +1123,7 @@ def test_the_build_writes_the_search_of_every_project_website_into_its_summary(
             "Before",
             "### The search of every project website",
             "",
-            "The search adds 10 entries of 5 of the 7 project websites.",
+            "The search adds 12 entries of 6 of the 8 project websites.",
             "",
             "| Project website | Pages kept | Sections kept |",
             "| --- | --- | --- |",
@@ -1128,6 +1133,7 @@ def test_the_build_writes_the_search_of_every_project_website_into_its_summary(
             f"{SITE}paperless-sync/search/search_index.json can't be downloaded: "
             "a\\|b | |",
             kept("paperless-unified-search"),
+            kept("promptline"),
             f"| [issue-assistant]({SITE}issue-assistant/) | left out: its index "
             "holds no entry | |",
             kept("repo-pager"),

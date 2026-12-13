@@ -57,6 +57,18 @@
     {
       "former": [],
       "name": {
+        "de": "Promptline",
+        "en": "Promptline"
+      },
+      "slug": "promptline",
+      "url": {
+        "de": "https://dennis-otto.github.io/promptline/",
+        "en": "https://dennis-otto.github.io/promptline/"
+      }
+    },
+    {
+      "former": [],
+      "name": {
         "de": "Issue-Assistent",
         "en": "Issue assistant"
       },

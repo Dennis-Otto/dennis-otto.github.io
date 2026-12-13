@@ -35,6 +35,7 @@ def test_the_catalog_of_the_repository_has_every_project_in_both_languages() -> 
         "player-switch-for-autodarts",
         "paperless-sync",
         "paperless-unified-search",
+        "promptline",
         "issue-assistant",
         "repo-pager",
         "repo-blueprint",
@@ -88,14 +89,17 @@ def test_the_home_page_groups_the_projects_by_their_readers() -> None:
             "paperless-sync",
             "paperless-unified-search",
         ],
+        "workshop": ["promptline"],
         "maintainers": ["issue-assistant", "repo-pager", "repo-blueprint"],
     }
-    first, second = catalog.groups
+    first, second, third = catalog.groups
     assert first.heading["en"] == "For the smart home and the document archive"
-    assert second.heading["en"] == "For maintainers on GitHub"
+    assert second.heading["en"] == "For the workshop"
+    assert third.heading["en"] == "For maintainers on GitHub"
     # The sentence under the Paperless cards links both of them, in both languages.
     assert first.note is not None
     assert second.note is None
+    assert third.note is None
     for note in first.note.values():
         for slug in ("paperless-sync", "paperless-unified-search"):
             assert f"](https://dennis-otto.github.io/{slug}/)" in note
@@ -222,7 +226,7 @@ def test_the_social_preview_shows_the_picture_of_every_card() -> None:
         ]
         for group in catalog.groups
     ]
-    assert sum(map(len, columns)) == 7
+    assert sum(map(len, columns)) == 8
 
 
 def test_the_pictures_are_small_webps_of_the_size_of_the_cards() -> None:
@@ -380,7 +384,8 @@ def test_every_project_with_a_repository_names_its_project_at_bestpractices_dev(
     None
 ):
     # Every repository of a project has its project at bestpractices.dev, whose
-    # badge its README shows with the same number.
+    # badge its README shows with the same number, except Promptline, which has
+    # none there yet, so that its card names no level.
     numbers = {
         project.slug: project.bestpractices
         for project in hub.reader.load(ROOT).projects
@@ -392,6 +397,7 @@ def test_every_project_with_a_repository_names_its_project_at_bestpractices_dev(
         "player-switch-for-autodarts": 15866,
         "paperless-sync": 15277,
         "paperless-unified-search": 14256,
+        "promptline": None,
         "issue-assistant": 15278,
         "repo-pager": 16429,
         "repo-blueprint": 15284,
@@ -459,7 +465,8 @@ def test_the_catalog_has_the_texts_of_the_trust_page_in_both_languages() -> None
 def test_the_trust_page_verifies_the_file_that_each_project_ships() -> None:
     # The files of the latest release that the commands of the Trust page download:
     # the package that its users install, as Verify a release in the SECURITY.md of
-    # each project names it, and the SBOM of a project that ships no package.
+    # each project names it, and the SBOM of a project that ships no package, or a
+    # package for each system, such as the installers of Promptline.
     verified = {
         project.slug: project.verified
         for project in hub.reader.load(ROOT).projects
@@ -471,6 +478,7 @@ def test_the_trust_page_verifies_the_file_that_each_project_ships() -> None:
         "player-switch-for-autodarts": "player-switch-for-autodarts.zip",
         "paperless-sync": "paperless_sync.tar.gz",
         "paperless-unified-search": "paperless_unified_search.tar.gz",
+        "promptline": "promptline.spdx.json",
         "issue-assistant": "issue-assistant.spdx.json",
         "repo-pager": "repo-pager.spdx.json",
         "repo-blueprint": "repo-blueprint.spdx.json",
@@ -604,6 +612,7 @@ def test_the_catalog_names_the_license_and_the_platform_of_every_repository() ->
         "player-switch-for-autodarts": ("AGPL-3.0-or-later", "Chrome, Edge, Firefox"),
         "paperless-sync": ("AGPL-3.0-or-later", "Nextcloud"),
         "paperless-unified-search": ("AGPL-3.0-or-later", "Nextcloud"),
+        "promptline": ("AGPL-3.0-or-later", "Windows, macOS, Linux"),
         "issue-assistant": ("AGPL-3.0-or-later", "GitHub Actions"),
         "repo-pager": ("AGPL-3.0-or-later", "Cloudflare Workers"),
         "repo-blueprint": ("MIT-0", "Copier"),

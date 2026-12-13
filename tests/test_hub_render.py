@@ -195,6 +195,8 @@ def test_both_languages_show_the_same_projects_in_the_same_groups() -> None:
             "player-switch-for-autodarts",
             "paperless-sync",
             "paperless-unified-search",
+            "workshop",
+            "promptline",
             "maintainers",
             "issue-assistant",
             "repo-pager",

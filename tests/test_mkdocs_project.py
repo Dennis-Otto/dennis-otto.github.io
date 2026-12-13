@@ -270,12 +270,12 @@ def test_the_script_lists_the_pictures_for_the_script_that_makes_them(
         f"{raw}/Dennis-Otto/paperless-sync/HEAD/.github/social-preview.png "
         "docs/images/projects/paperless-sync.webp AGPL-3.0-or-later"
     )
-    assert lines[5] == (
+    assert lines[6] == (
         "Dennis-Otto/repo-pager "
         f"{raw}/Dennis-Otto/repo-pager/HEAD/.github/social-preview.png "
         "docs/images/projects/repo-pager.webp AGPL-3.0-or-later"
     )
-    assert len(lines) == 7
+    assert len(lines) == 8
 
 
 def test_a_broken_catalog_lists_no_pictures(

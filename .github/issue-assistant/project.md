@@ -4,6 +4,7 @@ This repository is only the website dennis-otto.github.io, which presents the pr
 - Dennis-Otto/player-switch-for-autodarts: Player Switch for Autodarts, the browser extension for Chrome, Edge and Firefox that switches between the Autodarts accounts of the players on a shared display with one tap.
 - Dennis-Otto/paperless-sync: Paperless Sync, the Nextcloud app that mirrors the documents of Paperless-ngx into Nextcloud.
 - Dennis-Otto/paperless-unified-search: Paperless Unified Search, the search of Paperless-ngx in the search of Nextcloud.
+- Dennis-Otto/promptline: Promptline, the desktop app for Windows, macOS and Linux that designs for the xTool X1 laser, the O1 printer and the C1 cutter: its chat with Claude Code or Codex draws parametric designs in millimetres, checks them for the machine, builds them in 3D and opens them in xTool Studio. Its website is in English alone.
 - Dennis-Otto/issue-assistant: the issue assistant, the GitHub Action that looks after the issues of a repository.
 - Dennis-Otto/repo-pager: Repo Pager, the Telegram bot on a Cloudflare Worker that tells a maintainer only what needs them in their GitHub repositories and acts on it with a button; every maintainer runs an instance of their own, so there is no shared app. It was Dennis-Otto/dennis-otto-pager until 2026-11-08.
 - Dennis-Otto/repo-blueprint: Repo Blueprint, the template of all these repositories, its bots and the repository dashboard, which the short address dennis-otto.github.io/dashboard/ opens.
