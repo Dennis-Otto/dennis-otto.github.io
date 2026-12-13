@@ -12,7 +12,7 @@
 # https://squidfunk.github.io/mkdocs-material/
 INHERIT: .github/mkdocs-blueprint.yml
 site_name: "Dennis Otto"
-site_description: "The projects of Dennis Otto in one place: Home Assistant, Nextcloud and Paperless, GitHub automation and the blueprint they all share."
+site_description: "The projects of Dennis Otto in one place: Home Assistant, Nextcloud, Paperless and xTool, GitHub automation and the blueprint they all share."
 # The website of the owner itself lives at the root of its address.
 site_url: https://dennis-otto.github.io/
 # The header leads to the owner's profile with every project, not to the repository
@@ -49,7 +49,7 @@ plugins:
       - locale: de
         name: Deutsch
         build: true
-        site_description: "Die Projekte von Dennis Otto an einem Ort: Home Assistant, Nextcloud und Paperless, Automatisierung auf GitHub und der Blueprint, den sie alle teilen."
+        site_description: "Die Projekte von Dennis Otto an einem Ort: Home Assistant, Nextcloud, Paperless und xTool, Automatisierung auf GitHub und der Blueprint, den sie alle teilen."
         nav_translations:
           Home: Startseite
           Releases: Neuigkeiten

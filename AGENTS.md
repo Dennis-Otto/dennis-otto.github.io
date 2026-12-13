@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-Dennis Otto: The projects of Dennis Otto in one place: Home Assistant, Nextcloud and Paperless, GitHub automation and the blueprint they all share.
+Dennis Otto: The projects of Dennis Otto in one place: Home Assistant, Nextcloud, Paperless and xTool, GitHub automation and the blueprint they all share.
 
 These are the rules for coding agents, such as Claude Code, Codex, GitHub Copilot and Cursor, that change this repository; people find the same rules in [CONTRIBUTING.md](CONTRIBUTING.md). The blueprint keeps this file current, so change it in the blueprint, not here. The notes of this project, such as where its parts are, are in [.github/agents.project.md](.github/agents.project.md): read them as well.
 
