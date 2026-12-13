@@ -633,13 +633,13 @@ def front_matter(page: str) -> str:
     [
         (
             "index.md",
-            "Open-source apps for Home Assistant, Nextcloud and Paperless-ngx",
-            "Home Assistant, Nextcloud and Paperless-ngx",
+            "Open-source apps for Home Assistant, Nextcloud, Paperless-ngx and xTool",
+            "Home Assistant, Nextcloud, Paperless-ngx and xTool",
         ),
         (
             "index.de.md",
-            "Open-Source-Apps für Home Assistant, Nextcloud und Paperless-ngx",
-            "Home Assistant, Nextcloud und Paperless-ngx",
+            "Open-Source-Apps für Home Assistant, Nextcloud, Paperless-ngx und xTool",
+            "Home Assistant, Nextcloud, Paperless-ngx und xTool",
         ),
     ],
 )
