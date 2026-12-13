@@ -1,12 +1,12 @@
 ---
 # The title of the browser tab and of search results; the hero of the page has the
 # name of the website as its heading.
-title: Open-source apps for Home Assistant, Nextcloud and Paperless-ngx
-description: "Open-source apps by Dennis Otto: HomeDarts for Autodarts in Home Assistant, Paperless-ngx in Nextcloud, and tools that look after repositories on GitHub."
+title: Open-source apps for Home Assistant, Nextcloud, Paperless-ngx and xTool
+description: "Open-source apps by Dennis Otto: HomeDarts for Autodarts in Home Assistant, Paperless-ngx in Nextcloud, Promptline for xTool machines, and tools for GitHub."
 # The preview card of shared links, which has room for three lines of title.
 social:
   cards_layout_options:
-    title: Home Assistant, Nextcloud and Paperless-ngx
+    title: Home Assistant, Nextcloud, Paperless-ngx and xTool
 # A landing page: the hero of overrides/home.html instead of the heading and the
 # pencil of a page of documentation, neither menu nor footer with a next page, and no
 # path above the hero, which overrides/partials/path.html leaves out.
@@ -17,7 +17,7 @@ hide:
   - footer
   - path
 hero:
-  lead: "Open-source projects for the smart home, the document archive and the work on GitHub. Each one comes with tests, signed releases, security checks and bots that look after it, and each has a website of its own. The search at the top finds the pages of all of them."
+  lead: "Open-source projects for the smart home, the document archive, the workshop and the work on GitHub. Each one comes with tests, signed releases, security checks and bots that look after it, and each has a website of its own. The search at the top finds the pages of all of them."
   projects: See the projects
   sponsor: Sponsor
 ---

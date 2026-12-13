@@ -302,7 +302,7 @@ def test_mkdocs_serve_builds_again_when_the_catalog_changes(tmp_path: Path) -> N
     assert watched == [str(tmp_path / "projects.toml")]
 
 
-TITLE = "Open-source apps for Home Assistant, Nextcloud and Paperless-ngx"
+TITLE = "Open-source apps for Home Assistant, Nextcloud, Paperless-ngx and xTool"
 
 
 def test_on_post_build_writes_robots_and_security_txt_at_the_root(
