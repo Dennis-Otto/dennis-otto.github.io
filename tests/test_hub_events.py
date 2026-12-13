@@ -453,12 +453,12 @@ def test_the_404_page_gets_the_name_and_the_website_of_every_project() -> None:
             "de": catalog.projects[0].website["de"],
         },
     }
-    pager = 5
+    pager = 6
     assert directory[pager]["slug"] == "repo-pager"
     assert directory[pager]["former"] == ["dennis-otto-pager"]
     assert [item["former"] for item in directory[1:pager] + directory[pager + 1 :]] == [
         []
-    ] * 6
+    ] * 7
     # The dashboard has no documentation; its button leads to it.
     assert directory[-1]["url"] == dict.fromkeys(
         ("en", "de"), "https://dennis-otto.github.io/repo-blueprint/dashboard/"
@@ -673,11 +673,12 @@ def test_on_post_build_adds_the_project_websites_to_the_search_once(
         "player-switch-for-autodarts/index.html",
         "paperless-sync/index.html",
         "paperless-unified-search/index.html",
+        "promptline/index.html",
         "issue-assistant/index.html",
         "repo-pager/index.html",
         "repo-blueprint/index.html",
     ]
-    assert len(asked) == 7
+    assert len(asked) == 8
 
 
 def test_on_post_build_downloads_nothing_without_the_search(

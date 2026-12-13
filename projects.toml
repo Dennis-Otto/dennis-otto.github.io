@@ -301,6 +301,11 @@ note.en = "[Paperless Sync](https://dennis-otto.github.io/paperless-sync/) and [
 note.de = "[Paperless Sync](https://dennis-otto.github.io/paperless-sync/) und [Paperless Unified Search](https://dennis-otto.github.io/paperless-unified-search/) sind füreinander gemacht: Die erste legt jedes fertige Dokument aus Paperless-ngx als Datei in Nextcloud ab, und ein Treffer der zweiten öffnet genau diese Datei im Viewer von Nextcloud."
 
 [[group]]
+id = "workshop"
+heading.en = "For the workshop"
+heading.de = "Für die Werkstatt"
+
+[[group]]
 id = "maintainers"
 heading.en = "For maintainers on GitHub"
 heading.de = "Für Maintainer auf GitHub"
@@ -457,6 +462,38 @@ start.label.de = "Nextcloud App Store"
 start.url = "https://apps.nextcloud.com/apps/paperless_unified_search"
 docs.en = "https://dennis-otto.github.io/paperless-unified-search/"
 docs.de = "https://dennis-otto.github.io/paperless-unified-search/de/"
+
+[[project]]
+slug = "promptline"
+repo = "Dennis-Otto/promptline"
+license = "AGPL-3.0-or-later"
+platform = "Windows, macOS, Linux"
+# A desktop app, whose chat runs one of these agents with the plan of its user, and
+# which hands every design over to xTool Studio.
+requires.en = "Windows, macOS or Linux, Claude Code or Codex, and xTool Studio"
+requires.de = "Windows, macOS oder Linux, Claude Code oder Codex und xTool Studio"
+group = "workshop"
+icon = "material-laser-pointer"
+name.en = "Promptline"
+name.de = "Promptline"
+tagline.en = "The AI-first design app for the xTool X1 laser, the O1 printer and the C1 cutter"
+tagline.de = "Die Design-App mit KI im Mittelpunkt für den Laser xTool X1, den Drucker O1 und den Cutter C1"
+summary.en = "A desktop app for the xTool X1 laser, the O1 printer and the C1 cutter: describe the part, and the chat with Claude Code or Codex draws it, parametric and in millimetres, checks it for the machine, builds it in 3D and opens it in xTool Studio with the settings of each layer, on Windows, macOS and Linux. An unofficial community project, not affiliated with xTool."
+summary.de = "Eine Desktop-App für den Laser xTool X1, den Drucker O1 und den Cutter C1: Beschreibe das Teil, und der Chat mit Claude Code oder Codex zeichnet es, parametrisch und in Millimetern, prüft es für die Maschine, baut es in 3D und öffnet es in xTool Studio mit den Einstellungen jeder Ebene, unter Windows, macOS und Linux. Ein inoffizielles Community-Projekt ohne Verbindung zu xTool."
+image.en = "images/projects/promptline.webp"
+image.de = "images/projects/de/promptline.webp"
+alt.en = "The social preview of Promptline: its icon, its name and what it does, the AI-first design app for the xTool X1, O1 and C1, beside a picture of the app."
+alt.de = "Logo, Name und Kurzbeschreibung von Promptline, die Design-App mit KI im Mittelpunkt für xTool X1, O1 und C1, neben einem Bildschirmfoto der App."
+# It has no screenshots in German, so its German picture shows the English one.
+drawing.screenshot = "docs/images/screenshots/clock-look.dark.png"
+drawing.logo = "build/icon.svg"
+drawing.accent = "#7aa7ff"
+start.icon = "material-download"
+start.label.en = "Download"
+start.label.de = "Herunterladen"
+start.url = "https://github.com/Dennis-Otto/promptline/releases/latest"
+# Its website speaks English alone.
+docs = "https://dennis-otto.github.io/promptline/"
 
 [[project]]
 slug = "issue-assistant"

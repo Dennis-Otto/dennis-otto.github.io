@@ -63,6 +63,7 @@ def test_robots_of_the_address_lists_the_sitemap_of_every_website() -> None:
         f"Sitemap: {SITE}player-switch-for-autodarts/sitemap.xml",
         f"Sitemap: {SITE}paperless-sync/sitemap.xml",
         f"Sitemap: {SITE}paperless-unified-search/sitemap.xml",
+        f"Sitemap: {SITE}promptline/sitemap.xml",
         f"Sitemap: {SITE}issue-assistant/sitemap.xml",
         f"Sitemap: {SITE}repo-pager/sitemap.xml",
         f"Sitemap: {SITE}repo-blueprint/sitemap.xml",
@@ -219,6 +220,7 @@ def test_llms_txt_of_the_address_lists_every_project() -> None:
         assert project.start.url["en"] in links
     assert [line for line in text.splitlines() if line.startswith("## ")] == [
         "## For the smart home and the document archive",
+        "## For the workshop",
         "## For maintainers on GitHub",
     ]
     # The dashboard, which has no card of its own, under the card of the blueprint.
@@ -426,9 +428,9 @@ def test_the_home_page_names_the_website_its_owner_and_the_projects() -> None:
         ],
     }
     assert projects["@type"] == "ItemList"
-    assert projects["numberOfItems"] == 7
+    assert projects["numberOfItems"] == 8
     elements = projects["itemListElement"]
-    assert [element["position"] for element in elements] == [1, 2, 3, 4, 5, 6, 7]
+    assert [element["position"] for element in elements] == [1, 2, 3, 4, 5, 6, 7, 8]
     items = [element["item"] for element in elements]
     assert {item["@type"] for item in items} == {"SoftwareSourceCode"}
     assert [item["@id"] for item in items] == [
@@ -436,6 +438,7 @@ def test_the_home_page_names_the_website_its_owner_and_the_projects() -> None:
         f"{SITE}#player-switch-for-autodarts",
         f"{SITE}#paperless-sync",
         f"{SITE}#paperless-unified-search",
+        f"{SITE}#promptline",
         f"{SITE}#issue-assistant",
         f"{SITE}#repo-pager",
         f"{SITE}#repo-blueprint",

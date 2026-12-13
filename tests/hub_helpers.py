@@ -562,6 +562,7 @@ TODAY = [
     listed_repo("player-switch-for-autodarts", f"{SITE}player-switch-for-autodarts/"),
     listed_repo("paperless-sync", f"{SITE}paperless-sync/"),
     listed_repo("issue-assistant", f"{SITE}issue-assistant/"),
+    listed_repo("promptline", f"{SITE}promptline/"),
     listed_repo("dennis-otto.github.io", SITE),
     listed_repo("repo-blueprint", f"{SITE}repo-blueprint/"),
     listed_repo("ha-blueprints"),

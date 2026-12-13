@@ -29,12 +29,12 @@ h1 { font-size: 64px; font-weight: 800; line-height: 1.04; letter-spacing: -0.02
 .text { margin-top: 24px; font-size: 27px; line-height: 1.42; color: #cbd5e1; }
 .name { white-space: nowrap; }
 .address { margin-top: 32px; font-family: "JetBrains Mono", "Liberation Mono", monospace; font-size: 22px; font-weight: 600; color: var(--accent); }
-/* A column of pictures for each group of the home page, the shorter one half a
-   picture lower, turned a little to the reader. */
-.collage { position: absolute; left: 600px; top: 50%; width: 620px; display: flex; gap: 18px; align-items: center;
+/* A column of pictures for each group of the home page, each centred in its
+   height, turned a little to the reader. */
+.collage { position: absolute; left: 590px; top: 50%; width: 650px; display: flex; gap: 18px; align-items: center;
   transform: translateY(-50%) perspective(1800px) rotateY(-12deg) rotateX(3deg); transform-origin: left center; }
 .column { display: flex; flex-direction: column; gap: 18px; }
-.collage img { display: block; width: 270px; height: 135px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
+.collage img { display: block; width: 200px; height: 100px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 40px color-mix(in srgb, var(--accent) 10%, transparent); }
 </style>
 </head>
@@ -51,6 +51,9 @@ h1 { font-size: 64px; font-weight: 800; line-height: 1.04; letter-spacing: -0.02
     <img src="../docs/images/projects/player-switch-for-autodarts.webp" alt="">
     <img src="../docs/images/projects/paperless-sync.webp" alt="">
     <img src="../docs/images/projects/paperless-unified-search.webp" alt="">
+  </div>
+  <div class="column">
+    <img src="../docs/images/projects/promptline.webp" alt="">
   </div>
   <div class="column">
     <img src="../docs/images/projects/issue-assistant.webp" alt="">

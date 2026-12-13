@@ -1,6 +1,6 @@
 flowchart TB
     accTitle: Wie die Projekte zusammengehören
-    accDescr: Oben stehen die Werkzeuge für Maintainer. Repo Blueprint macht jedes Repository, auch die des Issue-Assistenten und von Repo Pager, und bringt jedes seiner Releases zu allen; der Issue-Assistent sichtet die Issues jedes Repositorys, Repo Pager meldet, was seinen Maintainer braucht, etwa einen fehlgeschlagenen Lauf, und das Repository-Dashboard zeigt den Stand jedes einzelnen. Darunter stehen die Apps, jede mit dem, womit sie sich verbindet. HomeDarts for Autodarts bringt ein Autodarts-Board in Home Assistant, und Player Switch for Autodarts wechselt die Spieler eines gemeinsamen Boards im Browser. Paperless Sync bringt die Dokumente von Paperless-ngx als Archiv in Nextcloud, und Paperless Unified Search bringt die Suche von Paperless-ngx in die von Nextcloud, wo ein Treffer die Datei öffnet, die Paperless Sync gebracht hat.
+    accDescr: Oben stehen die Werkzeuge für Maintainer. Repo Blueprint macht jedes Repository, auch die des Issue-Assistenten und von Repo Pager, und bringt jedes seiner Releases zu allen; der Issue-Assistent sichtet die Issues jedes Repositorys, Repo Pager meldet, was seinen Maintainer braucht, etwa einen fehlgeschlagenen Lauf, und das Repository-Dashboard zeigt den Stand jedes einzelnen. Darunter stehen die Apps, jede mit dem, womit sie sich verbindet. HomeDarts for Autodarts bringt ein Autodarts-Board in Home Assistant, und Player Switch for Autodarts wechselt die Spieler eines gemeinsamen Boards im Browser. Paperless Sync bringt die Dokumente von Paperless-ngx als Archiv in Nextcloud, und Paperless Unified Search bringt die Suche von Paperless-ngx in die von Nextcloud, wo ein Treffer die Datei öffnet, die Paperless Sync gebracht hat. Promptline lässt Claude Code oder Codex ein Design für einen Laser xTool X1, einen Drucker O1 oder einen Cutter C1 zeichnen, prüft es, baut es in 3D und übergibt es an xTool Studio, das die Maschine steuert.
 
     subgraph maintainers["Werkzeuge für Maintainer"]
         direction TB
@@ -34,7 +34,15 @@ flowchart TB
             paperless --> paperless-sync & paperless-unified-search
             paperless-sync & paperless-unified-search --> nextcloud
         end
-        darts ~~~ archive
+        subgraph workshop["Für eine Maschine von xTool"]
+            direction TB
+            agent(["Claude Code oder Codex"])
+            promptline["Promptline<br>das Design, geprüft<br>und in 3D gebaut"]
+            xtool(["xTool Studio und<br>X1, O1 oder C1"])
+            agent --> promptline
+            promptline --> xtool
+        end
+        darts ~~~ archive ~~~ workshop
     end
 
     maintainers == "machen und pflegen<br>jedes Repository" ==> apps
@@ -43,5 +51,5 @@ flowchart TB
     classDef person fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
     classDef done fill:#16a34a2e,stroke:#16a34a,stroke-width:2px
     class repo-blueprint,issue-assistant,repo-pager,dashboard bot
-    class board,homeassistant,browser,paperless,nextcloud person
-    class homedarts-for-autodarts,player-switch-for-autodarts,paperless-sync,paperless-unified-search done
+    class board,homeassistant,browser,paperless,nextcloud,agent,xtool person
+    class homedarts-for-autodarts,player-switch-for-autodarts,paperless-sync,paperless-unified-search,promptline done

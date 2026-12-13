@@ -589,6 +589,7 @@ def test_the_home_page_names_what_every_project_works_with() -> None:
         "Chrome, Edge, Firefox",
         "Nextcloud 33 to 35 and Paperless-ngx",
         "Nextcloud",
+        "Windows, macOS, Linux",
         "GitHub Actions",
         "Cloudflare Workers",
         "Copier",
