@@ -6,6 +6,16 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.10.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.9.3...v1.10.0) (2026-12-13)
+
+### Features
+
+- Promptline, the desktop app that designs for the xTool X1 laser, the O1 printer and the C1 cutter with Claude Code or Codex, has its card on both home pages, in a new group *For the workshop*, with its row and its commands on the Trust page, its report form on the security page and its link in the issue chooser.
+
+### Changes
+
+- **License:** from this release on, the website and its code are licensed under the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later) instead of MIT. Earlier releases stay under the MIT license that they came with. The pictures of other projects keep the license of their repository.
+
 ## [1.9.3](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.9.2...v1.9.3) (2026-11-19)
 
 ### Bug fixes
