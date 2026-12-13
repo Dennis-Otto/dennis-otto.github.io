@@ -6,6 +6,13 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.10.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.9.3...v1.10.0) (2026-12-13)
+
+
+### Features
+
+* **catalog:** Promptline on the home pages ([#330](https://github.com/Dennis-Otto/dennis-otto.github.io/issues/330)) ([6fff2a4](https://github.com/Dennis-Otto/dennis-otto.github.io/commit/6fff2a4a50f005b4a1bdce6777579bdbdefc0c60))
+
 ## [1.9.3](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.9.2...v1.9.3) (2026-11-19)
 
 ### Bug fixes
