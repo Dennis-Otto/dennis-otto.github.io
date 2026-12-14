@@ -384,8 +384,7 @@ def test_every_project_with_a_repository_names_its_project_at_bestpractices_dev(
     None
 ):
     # Every repository of a project has its project at bestpractices.dev, whose
-    # badge its README shows with the same number, except Promptline, which has
-    # none there yet, so that its card names no level.
+    # badge its README shows with the same number.
     numbers = {
         project.slug: project.bestpractices
         for project in hub.reader.load(ROOT).projects
@@ -397,7 +396,7 @@ def test_every_project_with_a_repository_names_its_project_at_bestpractices_dev(
         "player-switch-for-autodarts": 15866,
         "paperless-sync": 15277,
         "paperless-unified-search": 14256,
-        "promptline": None,
+        "promptline": 18179,
         "issue-assistant": 15278,
         "repo-pager": 16429,
         "repo-blueprint": 15284,

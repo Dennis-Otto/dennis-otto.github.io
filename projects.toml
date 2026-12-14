@@ -468,6 +468,7 @@ slug = "promptline"
 repo = "Dennis-Otto/promptline"
 license = "AGPL-3.0-or-later"
 platform = "Windows, macOS, Linux"
+bestpractices = 18179
 # A desktop app, whose chat runs one of these agents with the plan of its user, and
 # which hands every design over to xTool Studio.
 requires.en = "Windows, macOS or Linux, Claude Code or Codex, and xTool Studio"
