@@ -6,6 +6,12 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.11.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.10.0...v1.11.0) (2026-12-14)
+
+### Features
+
+- **Promptline shows its OpenSSF Best Practices level:** its card and the Trust page now link its project at bestpractices.dev and name the level that it holds there, as soon as it holds one, like the cards of the other projects.
+
 ## [1.10.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.9.3...v1.10.0) (2026-12-13)
 
 ### Features
