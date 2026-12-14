@@ -8,10 +8,9 @@ the next release, or lists the pull requests when there is none.
 
 ## [1.11.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.10.0...v1.11.0) (2026-12-14)
 
-
 ### Features
 
-* **catalog:** Promptline names its project at OpenSSF Best Practices ([#351](https://github.com/Dennis-Otto/dennis-otto.github.io/issues/351)) ([7ded354](https://github.com/Dennis-Otto/dennis-otto.github.io/commit/7ded35455b4bea421dd018b6a0d1249327d89f74))
+- **Promptline shows its OpenSSF Best Practices level:** its card and the Trust page now link its project at bestpractices.dev and name the level that it holds there, as soon as it holds one, like the cards of the other projects.
 
 ## [1.10.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.9.3...v1.10.0) (2026-12-13)
 
