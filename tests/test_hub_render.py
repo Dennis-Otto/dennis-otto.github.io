@@ -665,11 +665,12 @@ def test_the_commands_check_the_provenance_as_strictly_as_each_security_policy()
     None
 ):
     # The SECURITY.md of every project comes from the blueprint, as that of this
-    # repository does: its command that verifies a release names the options that
-    # the provenance must meet after its signer, and the hub asks for the same.
+    # repository does: its command that verifies an asset of a release names the
+    # options that the provenance must meet after its signer, and the hub asks for the
+    # same.
     policy = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
     command = re.search(
-        r"^gh attestation verify <asset> --repo (\S+) --signer-workflow \1/"
+        r"^gh attestation verify \S+ --repo (\S+) --signer-workflow \1/"
         r"\.github/workflows/build-release\.yml (.+)$",
         policy,
         re.MULTILINE,
