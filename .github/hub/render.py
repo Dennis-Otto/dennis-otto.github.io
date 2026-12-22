@@ -75,9 +75,11 @@ WRITE = "python3 -I .github/mkdocs_project.py --write"
 MARKER = "<!-- projects -->"
 MARKER_LINE = re.compile(rf"^{re.escape(MARKER)}[ \t]*$", re.MULTILINE)
 PROJECTS = "projects"
-# The size of the picture on top of a card, half that of a social preview on GitHub:
-# twice the width of a card in the grid of three, for screens with twice the pixels.
-PICTURE = (640, 320)
+# The size of the picture on top of a card, that of the page of DRAWING, which
+# scripts/project-pictures.sh renders at it: nearly twice the width of a card in the
+# grid of two and three times that of a card on a phone, for screens with as many
+# pixels.
+PICTURE = (1120, 630)
 # How the picture of a card loads: those of the first group, which a reader sees
 # first, at once, and the first of them before the other pictures of the page, since
 # it is its largest paint; the others only as they come into view. Each says it, so
@@ -280,16 +282,19 @@ def section(
     *,
     first: bool = False,
 ) -> str:
-    """The Markdown of group: its heading with its id as its anchor, the grid with
-    the card of every project in it, each with a repo with its live facts and the
-    level of its OpenSSF Best Practices of levels, and what it works with of works,
-    by its slug, and its note below the cards. The pictures of the first group of
-    the page load at once, the first before the others; those of the other groups
-    as they come into view."""
+    """The Markdown of group: its heading with its id as its anchor and with one for
+    every anchor that it had before, its note, and the grid with the card of every
+    project in it, each with a repo with its live facts and the level of its OpenSSF
+    Best Practices of levels, and what it works with of works, by its slug. The
+    pictures of the first group of the page load at once, the first before the
+    others; those of the other groups as they come into view."""
     loading = [FIRST, EAGER] if first else [LAZY]
     members = catalog.members(group)
-    parts = [
-        f"## {group.heading[language]} {{ #{group.id} }}",
+    anchors = "".join(f'<span id="{former}"></span>' for former in group.former)
+    parts = [f"## {anchors}{group.heading[language]} {{ #{group.id} }}"]
+    if group.note is not None:
+        parts.append(f'<p class="note" markdown>{group.note[language]}</p>')
+    parts += [
         '<div class="grid" markdown>',
         *(
             card(
@@ -304,8 +309,6 @@ def section(
         ),
         "</div>",
     ]
-    if group.note is not None:
-        parts.append(f'<p class="note" markdown>{group.note[language]}</p>')
     return "\n\n".join(parts)
 
 

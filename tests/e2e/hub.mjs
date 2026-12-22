@@ -18,6 +18,10 @@
 //   live facts     The cards of the home page and the table of the Trust page show
 //                  the release of each project from the data of the dashboard,
 //                  which docs/javascripts/projects.js writes into them.
+//   hero           Each link of the hero of the home page stands on one line of the first
+//                  screen, in English and German, and leads to the heading of its
+//                  group: have of each group of projects.toml, overrides/home.html and
+//                  docs/stylesheets/extra.css.
 //   cards          Every card of the home page shows its picture no larger than its
 //                  pixels, also the one card of a group, and its buttons on one line,
 //                  in English and German: docs/stylesheets/extra.css and the length of
@@ -535,12 +539,12 @@ async function language(page, hub) {
 
 /** The home page shows no path above its hero, in each language, and the path of
  * every other page starts with the name of the website, which the hero of the home
- * page has as its heading, and has no two crumbs that lead to the same page. */
+ * page has above its heading, and has no two crumbs that lead to the same page. */
 async function crumbs(page, hub) {
   for (const language of ["", "de/"]) {
     const home = `${hub.address}${language}`;
     await must(page.goto(home), `The page ${home} doesn't load`);
-    const name = (await page.locator(".hub-hero h1").textContent())?.trim();
+    const name = (await page.locator(".hub-hero__name").textContent())?.trim();
     expect(
       (await page.locator(".md-path").count()) === 0,
       `The home page ${home} has a path above its hero: docs/index.md hides it with path ` +
@@ -663,6 +667,57 @@ async function cards(page, hub) {
   }
 }
 
+/** Each link of the hero of the home page, which asks a reader what they have, is on the
+ * first screen and on one line, in each language, and leads to a heading of the page:
+ * the last of them by the keyboard, which moves that heading into view. */
+async function hero(page, hub) {
+  for (const language of ["", "de/"]) {
+    const address = `${hub.address}${language}`;
+    await must(page.goto(address), `The page ${address} doesn't load`);
+    const links = await page.locator(".hub-hero__have a").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const words = node.querySelector("span:last-child");
+        const line = Number.parseFloat(getComputedStyle(words).lineHeight);
+        return {
+          text: words.textContent.trim(),
+          hash: node.hash,
+          heading: document.getElementById(node.hash.slice(1))?.localName,
+          below: Math.round(node.getBoundingClientRect().bottom) > innerHeight,
+          lines: Math.round(words.getBoundingClientRect().height / line),
+        };
+      }),
+    );
+    expect(
+      links.length > 1,
+      `The hero of ${address} has ${links.length} link(s) to the groups of the projects: ` +
+        "overrides/home.html writes one for each group of projects.toml.",
+    );
+    const broken = links.flatMap(({ text, hash, heading, below, lines }) => [
+      ...(heading === "h2" ? [] : [`"${text}" leads to no heading at ${hash}`]),
+      ...(below ? [`"${text}" stands below the first screen`] : []),
+      ...(lines > 1 ? [`"${text}" takes ${lines} lines`] : []),
+    ]);
+    expect(
+      broken.length === 0,
+      `In the hero of ${address}, ${broken.join(", and ")}: projects.toml has the words of each ` +
+        "group, have, and docs/stylesheets/extra.css lays the hero out.",
+    );
+    const last = links.at(-1);
+    await page.locator(".hub-hero__have a").last().press("Enter");
+    await must(
+      page.waitForFunction(
+        (id) => {
+          const top = document.getElementById(id).getBoundingClientRect().top;
+          return top >= 0 && top < innerHeight / 2;
+        },
+        last.hash.slice(1),
+        { timeout: WAIT },
+      ),
+      `"${last.text}" in the hero of ${address} doesn't bring ${last.hash} into view`,
+    );
+  }
+}
+
 /** What the website keeps in the browser of a reader who uses all that it remembers is
  * what the security page names, and nothing else: no other entry of the storage, no
  * cookie and no service worker. */
@@ -735,6 +790,11 @@ export const SCENARIOS = [
     id: "live-facts",
     title: "The live facts fill the cards and the Trust table",
     run: liveFacts,
+  },
+  {
+    id: "hero",
+    title: "The hero leads to every group on the first screen",
+    run: hero,
   },
   {
     id: "cards",

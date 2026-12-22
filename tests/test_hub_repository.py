@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from html import escape, unescape
+from html import unescape
 from pathlib import Path
 
 import pytest
@@ -76,59 +76,69 @@ def test_the_german_texts_name_a_project_by_its_german_name() -> None:
             assert name["en"] not in text, (path, name)
 
 
-def test_the_home_page_groups_the_projects_by_their_readers() -> None:
+def test_the_home_page_groups_the_projects_by_what_a_reader_has() -> None:
     catalog = hub.reader.load(ROOT)
 
     assert {
         group.id: [project.slug for project in catalog.members(group)]
         for group in catalog.groups
     } == {
-        "home-and-archive": [
-            "homedarts-for-autodarts",
-            "player-switch-for-autodarts",
-            "paperless-sync",
-            "paperless-unified-search",
-        ],
+        "darts": ["homedarts-for-autodarts", "player-switch-for-autodarts"],
+        "documents": ["paperless-sync", "paperless-unified-search"],
         "workshop": ["promptline"],
         "maintainers": ["issue-assistant", "repo-pager", "repo-blueprint"],
     }
-    first, second, third = catalog.groups
-    assert first.heading["en"] == "For the smart home and the document archive"
-    assert second.heading["en"] == "For the workshop"
-    assert third.heading["en"] == "For maintainers on GitHub"
-    # The sentence under the Paperless cards links both of them, in both languages.
-    assert first.note is not None
-    assert second.note is None
-    assert third.note is None
-    for note in first.note.values():
-        for slug in ("paperless-sync", "paperless-unified-search"):
-            assert f"](https://dennis-otto.github.io/{slug}/)" in note
+    darts, documents, workshop, _ = catalog.groups
+    # The anchor of the group that held the first four projects still leads to them.
+    assert darts.former == ("home-and-archive",)
+    # The projects that use the name of a product of others say that they are not of
+    # them, right where a reader sees the name first.
+    for group, name in ((darts, "Autodarts"), (workshop, "xTool")):
+        assert group.note is not None
+        assert f"not affiliated with {name}." in group.note["en"]
+        assert f"ohne Verbindung zu {name}." in group.note["de"]
+    # The two for the documents say how they work together, by their names.
+    assert documents.note is not None
+    for note in documents.note.values():
+        assert "Paperless Sync" in note
+        assert "Paperless Unified Search" in note
 
 
-def test_every_card_has_a_picture_from_the_social_preview_of_its_repository() -> None:
+def test_every_card_has_a_picture_of_the_product_that_the_hub_draws() -> None:
     catalog = hub.reader.load(ROOT)
+    template = (ROOT / hub.pictures.DRAWING).read_text(encoding="utf-8")
+    # The projects with screenshots in German have a picture in it too.
+    german = {
+        "homedarts-for-autodarts": "docs/images/de/card.png",
+        "player-switch-for-autodarts": "docs/images/switcher.de.dark.png",
+        "paperless-sync": "docs/images/de/archive-dark.png",
+        "repo-pager": "docs/images/screenshots/chat-release-de.dark.png",
+    }
 
     for project in catalog.projects:
         if project.group is None:
             continue
         assert project.picture is not None, project.slug
-        assert project.picture.src == {
-            "en": f"images/projects/{project.slug}.webp",
-            "de": f"images/projects/de/{project.slug}.webp",
-        }
+        drawing = project.picture.drawing
+        assert drawing is not None, project.slug
+        picture = f"images/projects/{project.slug}.webp"
+        if project.slug in german:
+            own = f"images/projects/de/{project.slug}.webp"
+            assert project.picture.src == {"en": picture, "de": own}
+            assert drawing.screenshot["de"] == german[project.slug]
+        else:
+            assert project.picture.src == {"en": picture, "de": picture}
+            assert list(drawing.screenshot) == ["en"]
         for code, alt in project.picture.alt.items():
             # Says what the picture shows, not only the name of the project.
             assert len(alt) > len(project.name["en"]) + 20, alt
             # The screenshot bot brings each new picture without a person, so the
-            # alt says what every picture keeps, the name of the project first.
+            # alt says what every picture keeps, with the name of the project.
             assert project.name[code] in alt, (project.slug, code)
-    assert hub.pictures.pictures(catalog).splitlines() == [
-        f"{project.repo} "
-        f"https://raw.githubusercontent.com/{project.repo}/HEAD/.github/social-preview.png"
-        f" docs/images/projects/{project.slug}.webp {project.license}"
-        for project in catalog.projects
-        if project.group is not None
-    ]
+    # So no card shows a social preview, whose words are those of the card again.
+    assert hub.pictures.pictures(catalog) == ""
+    assert "${place}" in template
+    assert "${name}" not in template.split("<style>", 1)[1]
 
 
 def test_the_script_of_the_pictures_reads_the_address_that_the_hooks_list() -> None:
@@ -142,60 +152,6 @@ def test_the_script_of_the_pictures_reads_the_address_that_the_hooks_list() -> N
     assert "/main/" not in script
 
 
-# The projects whose drawn picture hangs its screenshot from the top, drawing.hangs.
-HANGING = ("player-switch-for-autodarts",)
-
-
-def test_the_german_home_page_shows_german_pictures_that_the_hub_draws(
-    tmp_path: Path,
-) -> None:
-    # The social previews of the projects speak English, so the hub draws the
-    # picture of every card in German: its name and its German tagline beside a
-    # screenshot of its repository, in German where the project has one.
-    catalog = hub.reader.load(ROOT)
-    template = (ROOT / hub.pictures.DRAWING).read_text(encoding="utf-8")
-    icons = tmp_path / "icons"
-    (icons / "material").mkdir(parents=True)
-    for icon in ("bell-ring", "file-tree"):
-        (icons / "material" / f"{icon}.svg").write_text("<svg/>", encoding="utf-8")
-
-    lines = hub.pictures.drawings(
-        catalog, tmp_path / "pages", template, icons
-    ).splitlines()
-
-    carded = [project for project in catalog.projects if project.group is not None]
-    assert [line.split()[1] for line in lines] == [
-        f"docs/images/projects/de/{project.slug}.webp" for project in carded
-    ]
-    german = {
-        "homedarts-for-autodarts": "docs/images/de/card.png",
-        "player-switch-for-autodarts": "docs/images/popup.de.dark.png",
-        "paperless-sync": "docs/images/de/archive-dark.png",
-        "repo-pager": "docs/images/diagrams/how-the-pager-works.de.dark.svg",
-    }
-    for project in carded:
-        assert project.picture is not None
-        drawing = project.picture.drawing
-        assert drawing is not None, project.slug
-        if project.slug in german:
-            assert drawing.screenshot == {"de": german[project.slug]}
-            assert "auf Deutsch" in project.picture.alt["de"]
-        else:
-            # Its screenshots speak English alone, so the alt promises no German.
-            assert "auf Deutsch" not in project.picture.alt["de"]
-        page = (tmp_path / "pages" / f"{project.slug}.de.html").read_text(
-            encoding="utf-8"
-        )
-        assert '<html lang="de">' in page
-        assert f"<h1>{escape(project.name['de'])}</h1>" in page
-        assert "$" not in page
-        # The popup of Player Switch is cut at its foot below the toolbar of the
-        # browser, so it hangs down to the bottom edge; every other screenshot is a
-        # whole window or diagram, which a frame shows uncut.
-        place = "hanging" if project.slug in HANGING else "framed"
-        assert f'<div class="screenshot {place}">' in page, project.slug
-
-
 def webp_size(data: bytes) -> tuple[int, int]:
     """The width and height of a lossy WebP, from the frame header of its VP8 chunk."""
     assert data[:4] == b"RIFF"
@@ -207,26 +163,21 @@ def webp_size(data: bytes) -> tuple[int, int]:
 
 
 def test_the_social_preview_shows_the_picture_of_every_card() -> None:
-    # The collage of .github/social-preview.html: a column for each group, with the
-    # picture of each of its cards in the first language, in the order of the home
-    # page, so that a new card can't be left out.
+    # The collage of .github/social-preview.html: the picture of every card in the first
+    # language, in the order of the home page, so that a new card can't be left out.
     catalog = hub.reader.load(ROOT)
     page = (ROOT / ".github/social-preview.html").read_text(encoding="utf-8")
+    collage = page[page.index('<div class="collage">') :]
 
-    columns = [
-        re.findall(r'<img src="\.\./docs/([^"]+)" alt="">', column)
-        for column in re.findall(r'<div class="column">(.*?)</div>', page, re.DOTALL)
-    ]
+    shown = re.findall(r'<img src="\.\./docs/([^"]+)" alt="">', collage)
 
-    assert columns == [
-        [
-            project.picture.src[catalog.default]
-            for project in catalog.members(group)
-            if project.picture is not None
-        ]
+    assert shown == [
+        project.picture.src[catalog.default]
         for group in catalog.groups
+        for project in catalog.members(group)
+        if project.picture is not None
     ]
-    assert sum(map(len, columns)) == 8
+    assert len(shown) == 8
 
 
 def test_the_pictures_are_small_webps_of_the_size_of_the_cards() -> None:
@@ -734,7 +685,7 @@ def test_mkdocs_takes_the_404_page_from_the_overrides_of_the_website() -> None:
     assert (ROOT / "overrides" / "404.html").is_file()
 
 
-HERO_KEYS = ("lead", "projects", "sponsor")
+HERO_KEYS = ("heading", "lead", "have", "search")
 
 
 @pytest.mark.parametrize("page", ["index.md", "index.de.md"])
@@ -750,18 +701,27 @@ def test_both_home_pages_are_landing_pages_with_a_hero(page: str) -> None:
     assert tuple(keys) == HERO_KEYS
 
 
-def test_the_hero_has_the_heading_and_leads_to_the_projects() -> None:
+def test_the_hero_says_what_the_projects_are_for_and_leads_to_each_group() -> None:
     template = (ROOT / "overrides" / "home.html").read_text(encoding="utf-8")
     markup = template.split("-#}", 1)[1]
 
     # Through the template of the pages with live facts, for the script of the cards.
     assert '{% extends "facts.html" %}' in markup
     assert markup.count("<h1>") == 1
-    assert "<h1>{{ config.site_name | e }}</h1>" in markup
-    assert f'href="#{hub.render.PROJECTS}"' in markup
-    assert f'href="{hub.address.SPONSORS}"' in markup
+    assert "<h1>{{ hero.heading | e | replace(" in markup
+    # A link for every group of the catalog, to its heading, with its icon.
+    assert "{% for group in catalog.groups %}" in markup
+    assert '<a href="#{{ group.id }}">' in markup
+    assert "{{ group.have[language] | e }}" in markup
+    assert "group.icon" in markup
+    # Whoever sees the projects for the first time isn't asked for money: the button
+    # is at the foot of the page, and every page has the link in its footer.
+    assert hub.address.SPONSORS not in markup
+    for page in ("index.md", "index.de.md"):
+        markdown = (ROOT / "docs" / page).read_text(encoding="utf-8")
+        assert markdown.rstrip().endswith(f"]({hub.address.SPONSORS}){{ .md-button }}")
     for key in HERO_KEYS:
-        assert f"{{{{ hero.{key} | e }}}}" in markup
+        assert f"{{{{ hero.{key} | e " in markup
     # No pencil that edits the page and no date of its last change: the block of the
     # content of the theme, which has both, is replaced, not extended.
     assert "{% block content %}" in markup

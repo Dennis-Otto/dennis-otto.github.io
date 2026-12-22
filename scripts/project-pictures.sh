@@ -1,16 +1,14 @@
 #!/usr/bin/env bash
-# Makes the picture on top of each card of the home page, in every language, as a
-# WebP of 640×320 pixels at the place in docs/ that image of projects.toml names,
+# Makes the picture on top of each card of the home page, in every language that has
+# one of its own, as a WebP at the place in docs/ that image of projects.toml names,
 # with a .license file beside it that names the license of the repository of the
-# project, which is that of the picture too:
-# - The picture of the first language comes from the social preview of the
-#   repository, its .github/social-preview.png on the default branch, 1280×640
-#   pixels.
-# - The social preview speaks the first language alone, so the hub draws the
-#   picture of every other language that has an image of its own:
-#   .github/card-picture.html with the name and the tagline of the project in that
-#   language beside the screenshot of its repository that drawing of projects.toml
-#   names, which the Chromium of scripts/social-preview.sh renders at 1280×640.
+# project, which is that of the picture too. PICTURE of .github/hub/render.py is its
+# size.
+# - The hub draws the picture of a project with a drawing in projects.toml from a
+#   screenshot of its repository, on the page .github/card-picture.html, which the
+#   Chromium of scripts/social-preview.sh renders.
+# - The picture of a project without one is the social preview of the repository, its
+#   .github/social-preview.png on the default branch, cut to the same size.
 # scripts/screenshots.sh runs it first, so the screenshot bot renews every picture
 # whose preview or screenshot changed, every week, after every release and on
 # demand; the alt texts of projects.toml say what every picture keeps, so they stay
@@ -42,7 +40,7 @@ fi
 image="$(sed -n 's/^FROM //p' .github/social-preview/Dockerfile)"
 # Git Bash on Windows mounts the Windows path.
 root="$(pwd -W 2>/dev/null || pwd)"
-# The pages of the drawn pictures with their screenshots and logos go to a folder
+# The pages of the drawn pictures with their screenshots go to a folder
 # that git ignores, inside the one the container mounts.
 work=.cache/pictures
 png="$(mktemp)"
@@ -54,12 +52,12 @@ fetch() {
   curl --fail --silent --show-error --location --retry 3 --connect-timeout 10 --max-time 60 --output "$2" "$1"
 }
 
-# card <png> <picture> <repo> <license>: the PNG of 1280×640 as the picture of a
-# card, with the .license file that names the license of the repository.
+# card <png> <picture> <repo> <license>: the PNG as the picture of a card, with the .license file that names the license of the repository.
 card() {
   mkdir -p "$(dirname "$2")"
-  # Cut to the proportions of a card, scaled down sharply, as a lossy WebP of
-  # quality 80 with the slowest and smallest encoding, and without metadata.
+  # Cut to the proportions of a card and scaled to its size, unless it has it already,
+  # as a lossy WebP of quality 80 with the slowest and smallest encoding, and without
+  # metadata.
   "$python" -I -B - "$1" "$2" <<'PY'
 import sys
 
@@ -79,9 +77,9 @@ PY
   # REUSE-IgnoreEnd
 }
 
-# The pictures of the first language: the repository, the address of its social
-# preview on its default branch, the picture and the license of every card with a
-# repository, with the line ends of Unix, which Python on Windows writes as CR LF.
+# The pictures that are a social preview: the repository, the address of the preview on
+# its default branch, the picture and the license of each, with the line ends of Unix,
+# which Python on Windows writes as CR LF.
 pictures="$("$python" -I -B .github/mkdocs_project.py --pictures | tr -d '\r')"
 while read -r repo url picture license; do
   [[ -n "$repo" ]] || continue
@@ -91,25 +89,21 @@ while read -r repo url picture license; do
 done <<<"$pictures"
 
 # The pictures that the hub draws: the hooks write the page of each into the work
-# folder and list it with the address and the file of its screenshot and of its
-# logo, or - for both where the page shows the icon of the card.
+# folder and list it with the address and the file of its screenshot.
 rm -rf "$work"
+size="$("$python" -I -B -c 'import sys; sys.path.insert(0, ".github"); from hub.render import PICTURE; print("%d,%d" % PICTURE)' | tr -d '\r')"
 drawings="$("$python" -I -B .github/mkdocs_project.py --drawings "$work" | tr -d '\r')"
-while read -r repo picture license page screenshot shot logo mark; do
+while read -r repo picture license page screenshot shot; do
   [[ -n "$repo" ]] || continue
   fetch "$screenshot" "$shot"
-  if [[ "$logo" != - ]]; then
-    fetch "$logo" "$mark"
-  fi
-  # The page, 1280×640 like a social preview, with the fonts of the previews from
-  # Google Fonts; the PNG leaves the container through stdout, so it belongs to
-  # whoever runs this. Git Bash on Windows keeps the paths of the container as
-  # they are.
-  if ! MSYS_NO_PATHCONV=1 docker run --rm --platform linux/amd64 --volume "$root:/work:ro" "$image" sh -c '
+  # The page, as large as the picture; the PNG leaves the container through stdout, so
+  # it belongs to whoever runs this. Git Bash on Windows keeps the paths of the
+  # container as they are.
+  if ! MSYS_NO_PATHCONV=1 docker run --rm --network none --platform linux/amd64 --volume "$root:/work:ro" "$image" sh -c '
     /ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell \
-      --no-sandbox --hide-scrollbars --force-device-scale-factor=1 --window-size=1280,640 \
+      --no-sandbox --hide-scrollbars --force-device-scale-factor=1 --window-size="$2" \
       --virtual-time-budget=10000 --screenshot=/tmp/picture.png "file:///work/$1" >&2 &&
-      cat /tmp/picture.png' sh "$page" >"$png" 2>"$log" || [[ ! -s "$png" ]]; then
+      cat /tmp/picture.png' sh "$page" "$size" >"$png" 2>"$log" || [[ ! -s "$png" ]]; then
     cat "$log" >&2
     echo "Drawing $picture from $page failed." >&2
     exit 1

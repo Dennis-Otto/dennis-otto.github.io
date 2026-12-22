@@ -683,6 +683,7 @@ def test_on_post_build_adds_the_project_websites_to_the_search_once(
     assert [doc["location"] for doc in docs] == [
         "index.html",
         "de/index.html",
+        "repo-blueprint/dashboard/",
         "homedarts-for-autodarts/index.html",
         "player-switch-for-autodarts/index.html",
         "paperless-sync/index.html",

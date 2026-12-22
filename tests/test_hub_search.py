@@ -630,6 +630,8 @@ def test_the_search_of_the_address_adds_every_project_website(
         f"{SITE}{folder}search/search_index.json" for folder in folders
     )
     assert [(entry["location"], entry["title"]) for entry in docs] == [
+        # The dashboard has no website of its own, and so no index to download.
+        ("repo-blueprint/dashboard/", "Repository dashboard"),
         ("homedarts-for-autodarts/index.html", "HomeDarts › Home"),
         ("homedarts-for-autodarts/index.html#a", "A"),
         ("player-switch-for-autodarts/index.html", "Player Switch › Home"),
@@ -909,6 +911,53 @@ def test_a_start_page_in_five_languages_leaves_a_small_website_its_help(
     ]
     assert 0 < len(translated) < 26
     assert [guide.url["en"] for guide in guides["small"]] == [f"{SITE}small/help.html"]
+
+
+def test_a_project_without_a_website_has_an_entry_of_its_own_in_every_language() -> (
+    None
+):
+    # Such as the dashboard, whose page has no search index.
+    start = {
+        "icon": "material-view-dashboard",
+        "label": {"en": "Open", "de": "Öffnen"},
+        "url": f"{SITE}tool/board/",
+    }
+    board = entry(
+        "board",
+        docs=None,
+        name={"en": "The <board>", "de": "Die Tafel"},
+        summary={"en": "Shows R&D.", "de": "Zeigt alles."},
+        start=start,
+    )
+    # Its first button leads to another website, which this search leaves out.
+    away = entry("away", docs=None)
+    for project in (board, away):
+        del project["docs"]
+    catalog = hub.reader.read(catalog_data(board, away))
+
+    found = hub.search.project_search(catalog, SITE)
+
+    assert found == hub.search.ProjectSearch(
+        [],
+        [
+            {
+                "location": "tool/board/",
+                "title": "The &lt;board&gt;",
+                "text": "Shows R&amp;D. Die Tafel. Zeigt alles.",
+                "boost": 2 * hub.search.START_BOOST,
+            }
+        ],
+        {},
+    )
+
+
+def test_the_search_finds_the_dashboard_before_the_pages_about_it() -> None:
+    alone = hub.search.pages_alone(hub.reader.load(ROOT), SITE)
+
+    assert [doc["location"] for doc in alone] == ["repo-blueprint/dashboard/"]
+    assert alone[0]["title"] == "Repository dashboard"
+    assert "Repository-Dashboard" in alone[0]["text"]
+    assert alone[0]["boost"] > hub.search.START_BOOST
 
 
 def test_a_catalog_without_project_websites_adds_nothing() -> None:

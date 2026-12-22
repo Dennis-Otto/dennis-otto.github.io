@@ -27,7 +27,6 @@ from .catalog import (
     IMAGE,
     LANGUAGE,
     LICENSE,
-    LOGO,
     PAGE,
     PLACEHOLDER,
     PROJECT_KEYS,
@@ -188,27 +187,19 @@ class Reader:
         self, table: dict[str, Any], owner: str, languages: list[str]
     ) -> Drawing | None:
         """How the hub draws the pictures of the card of the project table in
-        languages, those after the first whose image is a file of its own: its
-        drawing, which a project with a repo needs for them, and has for them
-        alone."""
-        if "repo" not in table or not languages:
+        languages, those whose image is a file of its own: its drawing, which only a
+        project with a repo has. Without one, the social preview of the repository is
+        the picture of the card, in every language, since it speaks the first alone."""
+        if "repo" not in table:
             if "drawing" in table:
-                self.problem(
-                    owner,
-                    "drawing",
-                    (
-                        "is for a project with a repo whose image has a file of its own "
-                        "in a language after the first, such as image.de"
-                        if "repo" in table
-                        else "is for a project with a repo"
-                    ),
-                )
+                self.problem(owner, "drawing", "is for a project with a repo")
             return None
         if "drawing" not in table:
-            wanted = ", ".join(join("image", language) for language in languages)
-            self.problem(
-                owner, "drawing", f"is missing, with which the hub draws {wanted}"
-            )
+            wanted = ", ".join(join("image", language) for language in languages[1:])
+            if wanted:
+                self.problem(
+                    owner, "drawing", f"is missing, with which the hub draws {wanted}"
+                )
             return None
         value = self.table(table["drawing"], owner, "drawing", DRAWING_KEYS)
         if value is None:
@@ -235,9 +226,6 @@ class Reader:
             screenshot = dict.fromkeys(
                 languages, self.text(shots, owner, key, SCREENSHOT)
             )
-        logo = None
-        if "logo" in value:
-            logo = self.text(value["logo"], owner, join("drawing", "logo"), LOGO)
         accent = self.text(
             value.get("accent"), owner, join("drawing", "accent"), ACCENT
         )
@@ -247,24 +235,18 @@ class Reader:
                 owner, join("drawing", "hangs"), f"must be true or false, not {hangs!r}"
             )
             hangs = False
-        return Drawing(screenshot, logo, accent, hangs)
+        return Drawing(screenshot, accent, hangs)
 
     def former(self, value: object, owner: str, docs: Link | None) -> tuple[str, ...]:
         """value as the folders of the address where the website of a project lived
         before, each once, for a project whose docs, the website, is in a folder of
         SITE now."""
-        if not isinstance(value, list) or not value:
-            self.problem(
-                owner,
-                "former",
-                "must list the folders of the address where its website lived "
-                'before, such as ["ha-autodarts"]',
-            )
-            return ()
-        folders = [self.text(item, owner, "former", SLUG) for item in value]
-        twice = {folder for folder in folders if folder and folders.count(folder) > 1}
-        for folder in sorted(twice):
-            self.problem(owner, "former", f"names {folder!r} more than once")
+        folders = self.slugs(
+            value,
+            owner,
+            "the folders of the address where its website lived before, such as "
+            '["ha-autodarts"]',
+        )
         if docs is None or folder_of(docs.url[self.languages[0]]) is None:
             self.problem(
                 owner,
@@ -272,7 +254,18 @@ class Reader:
                 f"is for a project whose docs are a website in a folder of {SITE}, "
                 "where the old addresses lead",
             )
-        return tuple(folder for folder in dict.fromkeys(folders) if folder)
+        return folders
+
+    def slugs(self, value: object, owner: str, what: str) -> tuple[str, ...]:
+        """value as the slugs of former, what the description of a message calls them,
+        each once."""
+        if not isinstance(value, list) or not value:
+            self.problem(owner, "former", f"must list {what}")
+            return ()
+        named = [self.text(item, owner, "former", SLUG) for item in value]
+        for slug in sorted({slug for slug in named if slug and named.count(slug) > 1}):
+            self.problem(owner, "former", f"names {slug!r} more than once")
+        return tuple(slug for slug in dict.fromkeys(named) if slug)
 
     def facts(self, value: object) -> dict[str, dict[str, str]]:
         """value as the texts of the live facts, each in every language, those of
@@ -455,15 +448,13 @@ class Reader:
         image = second = demo = None
         if group is not None:
             src = self.urls(table.get("image"), owner, "image", IMAGE, "picture")
-            # The languages whose picture the hub draws, where the social preview of
-            # the repository makes that of the first.
             languages = drawn(src, self.languages)
             if "repo" in table:
                 # scripts/project-pictures.sh makes the pictures of a project with a
                 # repo, always as WebPs; a picture of another kind is one made by
                 # hand.
                 named = isinstance(table.get("image"), dict)
-                for language in (self.languages[0], *languages):
+                for language in languages:
                     file = src[language]
                     if file and not file.endswith(".webp"):
                         self.problem(
@@ -521,7 +512,16 @@ class Reader:
         note = None
         if "note" in table:
             note = self.texts(table["note"], owner, "note")
-        return Group(id_, heading, note)
+        icon = self.text(table.get("icon"), owner, "icon", ICON)
+        have = self.texts(table.get("have"), owner, "have")
+        former: tuple[str, ...] = ()
+        if "former" in table:
+            former = self.slugs(
+                table["former"],
+                owner,
+                'the anchors that it had before, such as ["tools"]',
+            )
+        return Group(id_, heading, note, icon, have, former)
 
     def entries(self, value: object, key: str) -> list[object]:
         """value as the list of the [[key]] tables of the catalog."""
@@ -571,11 +571,11 @@ class Reader:
                 self.problem(f"group {id_}", "", "has no project")
 
     def moves(self, groups: tuple[Group, ...], projects: tuple[Project, ...]) -> None:
-        """Note every folder of former that the address or the home page uses
-        already, where an old address would hide what is there or take its anchor:
-        a further language of this website, the folder of a website of the catalog,
-        the slug of a project or the id of a group; and every one that more than one
-        project names."""
+        """Note every folder and anchor of former that the address or the home page
+        uses already, where an old address would hide what is there or take its
+        anchor: a further language of this website, the folder of a website of the
+        catalog, the slug of a project or the id of a group; and every one that more
+        than one project or group names."""
         used = {
             *self.languages[1:],
             *(group.id for group in groups),
@@ -585,12 +585,14 @@ class Reader:
             folder = folder_of(project.website[self.languages[0]])
             if folder is not None:
                 used.add(folder.partition("/")[0])
-        named = [folder for project in projects for folder in project.former]
-        for project in projects:
-            for folder in project.former:
+        owners = [(f"group {group.id}", group.former) for group in groups]
+        owners += [(project.slug, project.former) for project in projects]
+        named = [folder for _, former in owners for folder in former]
+        for owner, former in owners:
+            for folder in former:
                 if folder in used:
                     self.problem(
-                        project.slug,
+                        owner,
                         "former",
                         f"names {folder!r}, which the address or the home page uses "
                         "already: as a language, the folder of a website, a slug or "
@@ -598,9 +600,9 @@ class Reader:
                     )
                 elif named.count(folder) > 1:
                     self.problem(
-                        project.slug,
+                        owner,
                         "former",
-                        f"names {folder!r}, which another project names too",
+                        f"names {folder!r}, which another project or group names too",
                     )
 
 

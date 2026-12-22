@@ -5,7 +5,7 @@ config:
 ---
 flowchart TB
     accTitle: Eine Liste der Projekte
-    accDescr: projects.toml nennt jedes Projekt einmal. Während MkDocs die Website baut, machen die Hooks der Website daraus die Gruppen und Karten der englischen und der deutschen Startseite, die strukturierten Daten der Startseite, die 404-Seite der ganzen Adresse sowie robots.txt, security.txt und llms.txt. Mit --write machen sie daraus die Tabellen von README.md auf Englisch und README.de.md auf Deutsch, und scripts/check.sh prüft mit --check, dass beide aktuell sind. Mit --pictures listen sie die Bilder der Karten, die scripts/project-pictures.sh aus der Social Preview jedes Repositorys macht.
+    accDescr: projects.toml nennt jedes Projekt einmal. Während MkDocs die Website baut, machen die Hooks der Website daraus die Gruppen und Karten der englischen und der deutschen Startseite, die strukturierten Daten der Startseite, die 404-Seite der ganzen Adresse sowie robots.txt, security.txt und llms.txt. Mit --write machen sie daraus die Tabellen von README.md auf Englisch und README.de.md auf Deutsch, und scripts/check.sh prüft mit --check, dass beide aktuell sind. Mit --drawings schreiben sie die Seite für das Bild jeder Karte, das scripts/project-pictures.sh mit einem Bildschirmfoto ihres Repositorys zeichnet.
 
     catalog[("projects.toml")]
     hooks[".github/mkdocs_project.py"]
@@ -17,15 +17,15 @@ flowchart TB
     table["Die Tabellen von README.md<br>und README.de.md"]
     check(["scripts/check.sh"])
     pictures(["scripts/project-pictures.sh"])
-    previews[".github/social-preview.png<br>jedes Repositorys"]
-    images["docs/images/projects/<br>ein WebP von 640×320 je Karte"]
+    previews["Ein Bildschirmfoto<br>jedes Repositorys"]
+    images["docs/images/projects/<br>ein WebP von 1120×630 je Karte"]
 
     catalog --> hooks
     hooks --> build
     build --> cards & data & notfound & root
     hooks -- "--write" --> table
     check -. "--check" .-> table
-    hooks -- "--pictures" --> pictures
+    hooks -- "--drawings" --> pictures
     previews --> pictures
     pictures --> images
     images --> cards

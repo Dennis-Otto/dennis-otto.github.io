@@ -1,40 +1,54 @@
 {#-
   The home page of the website in every language: docs/index.md and docs/index.de.md
   name it as their template. Above the content of the page, it shows the hero: the
-  monogram of docs/assets/logo.svg, the name of the website as the heading of the
-  page, a lead sentence and two buttons, to the projects below and to GitHub
-  Sponsors. It leaves out what a page of documentation has: the pencil that edits
-  the page on GitHub and the date of its last change. The texts of the hero come
-  from the front matter of each page, so that every language has its own:
+  name of the website with its monogram, what the projects are for as the heading of
+  the page, a lead sentence, and what a reader may have, which leads to the projects
+  for it. It leaves out what a page of documentation has: the pencil that edits the
+  page on GitHub and the date of its last change. The texts of the hero come from the
+  front matter of each page, so that every language has its own:
 
     hero:
+      heading: what the projects are for
       lead: the sentence under the heading
-      projects: the label of the button to the projects
-      sponsor: the label of the button to GitHub Sponsors
+      have: the words before what a reader has, such as "I have"
+      search: where a reader finds a page of any project
 
-  The groups of the projects stand in the part of the page with the anchor
-  projects, which .github/mkdocs_project.py makes from projects.toml. The page
-  extends overrides/facts.html, which loads docs/javascripts/projects.js: it writes
-  the live facts of the dashboard into the cards and under What's new.
+  What a reader may have comes from the groups of projects.toml, have and icon of
+  each, and leads to the heading of the group in the part of the page that
+  .github/mkdocs_project.py makes from the same file. The page extends
+  overrides/facts.html, which loads docs/javascripts/projects.js: it writes the live
+  facts of the dashboard into the cards and under What's new.
 -#}
 {% extends "facts.html" %}
 
 {% block content %}
   {% set hero = page.meta.hero %}
+  {% set catalog = config.extra.catalog %}
+  {% set language = page.file.locale if page.file.locale in catalog.languages else catalog.default %}
   <div class="hub-hero">
-    <img class="hub-hero__mark" src="{{ 'assets/logo.svg' | url }}" alt="" width="80" height="80">
-    <h1>{{ config.site_name | e }}</h1>
-    <p class="hub-hero__lead">{{ hero.lead | e }}</p>
-    <p class="hub-hero__actions">
-      <a class="md-button md-button--primary" href="#projects">
-        <span class="twemoji">{% include ".icons/material/arrow-down.svg" %}</span>
-        {{ hero.projects | e }}
-      </a>
-      <a class="md-button" href="https://github.com/sponsors/Dennis-Otto">
-        <span class="twemoji">{% include ".icons/octicons/heart-16.svg" %}</span>
-        {{ hero.sponsor | e }}
-      </a>
-    </p>
+    <div class="hub-hero__about">
+      <p class="hub-hero__name">
+        <img src="{{ 'assets/logo.svg' | url }}" alt="" width="32" height="32">
+        {{ config.site_name | e }}
+      </p>
+      {#- The name of Paperless-ngx stays on one line, which would break at its hyphen. #}
+      <h1>{{ hero.heading | e | replace("Paperless-ngx", '<span class="hub-hero__word">Paperless-ngx</span>') }}</h1>
+      <p class="hub-hero__lead">{{ hero.lead | e }}</p>
+    </div>
+    <nav class="hub-hero__have" aria-labelledby="hub-have">
+      <p id="hub-have">{{ hero.have | e }}</p>
+      <ul>
+        {% for group in catalog.groups %}
+          <li>
+            <a href="#{{ group.id }}">
+              <span class="twemoji">{% include ".icons/" ~ group.icon | replace("-", "/", 1) ~ ".svg" %}</span>
+              <span>{{ group.have[language] | e }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <p class="hub-hero__search">{{ hero.search | e }}</p>
   </div>
   {{ page.content }}
 {% endblock %}

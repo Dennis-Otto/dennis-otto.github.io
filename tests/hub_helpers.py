@@ -82,17 +82,16 @@ def own_pictures(slug: str = "tool") -> dict[str, str]:
 
 
 def drawing_data(**changes: Any) -> dict[str, Any]:
-    """The drawing of a project whose German picture the hub draws, as tomllib
-    reads it."""
+    """The drawing of a project whose pictures the hub draws, one in each language, as
+    tomllib reads it."""
     return {
-        "screenshot": "docs/images/de/shot.png",
-        "logo": "docs/logo.svg",
+        "screenshot": {"en": "docs/images/shot.png", "de": "docs/images/de/shot.png"},
         "accent": "#14b8a6",
     } | changes
 
 
 def drawn(slug: str = "tool", **changes: Any) -> dict[str, Any]:
-    """A project with a repo whose German picture the hub draws, with changes."""
+    """A project with a repo whose pictures the hub draws, with changes."""
     return entry(
         slug, **({"image": own_pictures(slug), "drawing": drawing_data()} | changes)
     )
@@ -118,6 +117,8 @@ def group_data(id_: str = "tools", **changes: Any) -> dict[str, Any]:
     """A [[group]] of projects.toml, as tomllib reads it."""
     group: dict[str, Any] = {
         "id": id_,
+        "icon": "material-tools",
+        "have": {"en": "A tool", "de": "Ein Werkzeug"},
         "heading": {"en": "Tools", "de": "Werkzeuge"},
     }
     group.update(changes)
@@ -284,13 +285,15 @@ def source_files(ref: str) -> dict[str, bytes]:
 
 def drawn_files(project: Any) -> dict[str, bytes]:
     """A stand-in for every file from which the hub draws a picture of the card of
-    project, by its address on the default branch: its screenshots, its logo and
-    the source of its social preview, which names the accent of the drawing."""
+    project, by its address on the default branch: its screenshots and the source of
+    its social preview, which names the accent of the drawing."""
     drawing = project.picture.drawing if project.picture is not None else None
     if drawing is None:
         return {}
-    names = [*drawing.screenshot.values(), *filter(None, [drawing.logo])]
-    files = {raw(str(project.repo), "HEAD", name): b"RIFF" for name in names}
+    files = {
+        raw(str(project.repo), "HEAD", name): b"RIFF"
+        for name in drawing.screenshot.values()
+    }
     page = f"<style>body {{ --accent: {drawing.accent}; }}</style>"
     files[raw(str(project.repo), "HEAD", ".github/social-preview.html")] = page.encode()
     return files

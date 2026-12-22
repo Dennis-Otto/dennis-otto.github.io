@@ -105,22 +105,17 @@ IMAGE = Form(
     re.compile(r"(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.(?:avif|jpg|png|svg|webp)"),
     "a picture in docs/, such as images/projects/homedarts-for-autodarts.webp",
 )
-# A picture of the repository of a project that the hub draws into the picture of a
-# card in a language after the first, by its path there: a folder or a name never
-# starts with a dot, so the path stays in the repository. It is a still picture,
-# since Chromium would catch an animation at any frame.
+# A screenshot of the repository of a project that the hub draws into the picture of
+# its card, by its path there: a folder or a name never starts with a dot, so the
+# path stays in the repository. It is a still picture, since Chromium would catch an
+# animation at any frame.
 SCREENSHOT = Form(
     re.compile(
         r"(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)*[A-Za-z0-9_-][A-Za-z0-9._-]*"
         r"\.(?:jpg|png|svg|webp)"
     ),
     "the path of a JPEG, PNG, SVG or WebP of the repository, such as "
-    "docs/images/de/card.png",
-)
-LOGO = Form(
-    SCREENSHOT.pattern,
-    "the path of a JPEG, PNG, SVG or WebP of the repository, such as "
-    "docs/branding/icon.svg",
+    "docs/images/en/card.png",
 )
 # The color of the light behind the screenshot of a drawn picture.
 ACCENT = Form(
@@ -182,7 +177,7 @@ FIELD_NAME = Form(
 )
 # The keys of a [[group]] and of a [[project]], which the comments of projects.toml
 # describe.
-GROUP_KEYS = ("id", "heading", "note")
+GROUP_KEYS = ("id", "former", "icon", "have", "heading", "note")
 PROJECT_KEYS = (
     "slug",
     "repo",
@@ -209,7 +204,7 @@ PROJECT_KEYS = (
 # The keys that only a project with a card, and so with a group, has.
 CARD_KEYS = ("image", "alt", "drawing", "demo", "second")
 # The keys of drawing, which the comments of projects.toml describe.
-DRAWING_KEYS = ("screenshot", "logo", "accent", "hangs")
+DRAWING_KEYS = ("screenshot", "accent", "hangs")
 # The keys of [facts], the texts of the live facts in every language, which the
 # comments of projects.toml describe. Those of VALUED hold {} where the value goes;
 # the page gives those of SCRIPT to the script, and the build takes the others, and
@@ -260,15 +255,13 @@ class Link:
 
 @dataclass(frozen=True)
 class Drawing:
-    """How the hub draws the picture of a card in a language after the first: the
-    screenshot of the repository of its project for every language that it draws,
-    its logo there, or None for the icon of its card, the color of the light behind
-    the screenshot, and whether the screenshot hangs from the top of the picture and
-    runs off its bottom edge, as one that is cut at its foot already, such as a
-    popup below the toolbar of a browser, or stands inside a frame, uncut."""
+    """How the hub draws the picture of a card: the screenshot of the repository of
+    its project for every language whose picture is a file of its own, the color of
+    the light behind it, and whether the screenshot hangs from the top of the picture
+    and runs off its bottom edge, which shows it larger, as the window of an app whose
+    foot says nothing new, or stands inside the margins, uncut."""
 
     screenshot: dict[str, str]
-    logo: str | None
     accent: str
     hangs: bool = False
 
@@ -276,8 +269,8 @@ class Drawing:
 @dataclass(frozen=True)
 class Picture:
     """The picture on top of a card: its file in docs/ and what it shows in every
-    language, for those who can't see it, and how the hub draws it in the languages
-    whose file it draws, if it draws one."""
+    language, for those who can't see it, and how the hub draws it from a screenshot,
+    or None for one that is the social preview of the repository."""
 
     src: dict[str, str]
     alt: dict[str, str]
@@ -285,11 +278,11 @@ class Picture:
 
 
 def drawn(src: dict[str, str], languages: tuple[str, ...]) -> list[str]:
-    """The languages after the first whose picture of src, by language, is a file of
-    its own: the hub draws them, where the social preview of the repository makes
-    that of the first."""
-    first = src[languages[0]]
-    return [language for language in languages[1:] if src[language] != first]
+    """The languages whose picture of src, by language, is a file of its own, the first
+    before the others: the hub draws one for each, and a language without its own
+    shows that of the first."""
+    first, *others = languages
+    return [first, *(language for language in others if src[language] != src[first])]
 
 
 @dataclass(frozen=True)
@@ -306,11 +299,16 @@ class Source:
 @dataclass(frozen=True)
 class Group:
     """A group of cards on the home page, under a heading of its own, with a note
-    below the cards if it has one."""
+    between the heading and the cards if it has one. The hero of the page leads to it
+    with its icon and what its reader has, such as an Autodarts board."""
 
     id: str
     heading: dict[str, str]
     note: dict[str, str] | None
+    icon: str
+    have: dict[str, str]
+    # The anchors that its heading had before, which still lead to it.
+    former: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

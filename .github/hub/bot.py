@@ -208,15 +208,13 @@ def requirement_drift(
 
 def drawing_drift(project: Project, fetch: Callable[[str], bytes | None]) -> list[str]:
     """What the default branch of the repository of project, which fetch reads,
-    lacks of the files from which the hub draws pictures of its card: a screenshot
-    or its logo that is gone, which would stop scripts/project-pictures.sh, and the
+    lacks of the files from which the hub draws the pictures of its card: a
+    screenshot that is gone, which would stop scripts/project-pictures.sh, and the
     accent of the drawing among the colors of its social preview."""
     image = project.picture
     if image is None or image.drawing is None:
         return []
-    files = list(dict.fromkeys(image.drawing.screenshot.values()))
-    if image.drawing.logo is not None:
-        files.append(image.drawing.logo)
+    files = dict.fromkeys(image.drawing.screenshot.values())
     return [
         f"`{project.slug}`: {project.repo} has no {file} any more, from which the hub "
         "draws a picture of its card. Correct `drawing` with a file of the "
@@ -254,9 +252,8 @@ def accent_drift(
     """What differs between accent, the light behind the screenshot of the picture
     that the hub draws of the card of project, and the social preview of its
     repository on the default branch, which fetch reads: its source has no color
-    of that accent, so the drawn picture glows in another color than the picture of
-    the first language, which is that preview. A repository without that source
-    has no colors to compare."""
+    of that accent, so the drawn picture glows in another color than the project
+    shows elsewhere. A repository without that source has no colors to compare."""
     seen = preview(project, fetch)
     if seen is None or accent in seen.colors:
         return []

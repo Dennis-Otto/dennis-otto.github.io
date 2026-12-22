@@ -14,9 +14,15 @@
 # The keys of every [[group]], in the order of the groups on the page:
 #   id       the anchor of its heading, such as /#maintainers, the same in every
 #            language
-#   heading  the heading of the group, above its cards
-#   note     a sentence below its cards, in Markdown, such as one that explains how
-#            two of its projects work together (optional)
+#   former   the anchors that its heading had before, such as home-and-archive, which
+#            still lead to it (optional)
+#   have     what a reader has for whom its projects are, such as "An Autodarts
+#            board": the hero of the home page asks for it and leads to the group
+#   icon     the icon before that
+#   heading  the heading of the group, above its cards: what its projects are for
+#   note     a sentence or two between the heading and the cards, in Markdown, such as
+#            how its projects work together, or whose names they use without being
+#            affiliated with them (optional)
 #
 # The keys of every [[project]], in the order of the cards on the page:
 #   slug     the anchor of its card, such as /#homedarts-for-autodarts, the same in
@@ -70,52 +76,45 @@
 #            name otherwise)
 #   tagline  one line about it, for the table of the README and other short lists,
 #            which all have it after the name, so it doesn't repeat that
-#   summary  the text of its card: what a visitor gets first, then what kind of
-#            software it is
+#   summary  the text of its card, in about 50 words: what a visitor gets first,
+#            then what kind of software it is where the button to install it doesn't
+#            say so
 #   image    the picture on top of its card, a file in docs/ such as
 #            images/projects/homedarts-for-autodarts.webp, the same in every
 #            language or one per language, such as image.de, where a language
 #            without its own takes that of the first. For a project with a repo,
-#            each is a WebP that `bash scripts/project-pictures.sh` makes, and which
-#            the screenshot bot renews within a week of a change: that of the first
-#            language from the social preview of the repository, and every other
-#            one from its drawing (image, alt, drawing, demo and second go with
-#            group)
+#            each is a WebP that `bash scripts/project-pictures.sh` makes from its
+#            drawing, or without one from the social preview of its repository, and
+#            which the screenshot bot renews within a week of a change (image, alt,
+#            drawing, demo and second go with group)
 #   alt      what the picture shows in every language, for those who can't see it,
 #            in words that stay true when the bot brings a new picture: the name of
-#            the project, which a test checks, and what every picture keeps, its
-#            icon, its name and a few lines on what it does beside a picture of it,
-#            not the details of that picture
-#   drawing  how the hub draws the picture of every language after the first whose
-#            image is a file of its own, in the look of the social previews, since
-#            those speak the first language alone: the page of
-#            .github/card-picture.html with the name and the tagline of the project
-#            in that language beside a screenshot of its repository, which
-#            scripts/project-pictures.sh fetches from the default branch, and which
-#            the catalog bot checks every week (it goes with an image of its own in
-#            such a language, of a project with a repo):
+#            the project, which a test checks, and what every picture keeps, such as
+#            the part of the app that it shows, not the details of that picture
+#   drawing  how the hub draws the pictures of the card: a screenshot of the
+#            repository of the project, so that a reader sees what it looks like, on
+#            the page .github/card-picture.html, which scripts/project-pictures.sh
+#            fetches from the default branch, and which the catalog bot checks every
+#            week (optional, except for a card with a picture of its own in a
+#            further language; it goes with repo):
 #              drawing.screenshot  the screenshot, by its path in the repository,
-#                                  such as docs/images/de/card.png: a still picture,
-#                                  in the language of the picture where the project
-#                                  has one; the same in every language or one per
-#                                  language, such as drawing.screenshot.de
-#              drawing.logo        its logo, by its path in the repository, such as
-#                                  docs/branding/icon.svg (optional; without it, the
-#                                  picture shows the icon of its card on a tile of
-#                                  its accent)
+#                                  such as docs/images/en/card.png: a still picture
+#                                  that shows the product alone, in its dark colors
+#                                  where it has them, since every picture is dark; the
+#                                  same in every language or one per language of
+#                                  image, such as drawing.screenshot.de
 #              drawing.accent      the color of the light behind the screenshot,
 #                                  that of its social preview, such as #4ade80: a
 #                                  color of .github/social-preview.html of its
 #                                  repository, its --accent where it names one,
 #                                  which the catalog bot checks every week and
 #                                  sets in a pull request when it names one
-#              drawing.hangs       true for a screenshot that is cut at its foot
-#                                  already, such as a popup below the toolbar of a
-#                                  browser: it hangs from near the top of the
-#                                  picture down to its bottom edge, which it runs
-#                                  off as in the social previews, larger than in a
-#                                  frame (optional; without it, the screenshot
-#                                  stands inside the margins of the picture, framed)
+#              drawing.hangs       true for a screenshot that hangs from the top of
+#                                  the picture and runs off its bottom edge, as wide
+#                                  as the picture, such as the window of an app: it
+#                                  is larger than in a frame, and loses its foot
+#                                  (optional; without it, the whole screenshot stands
+#                                  inside the margins of the picture)
 #   start    the first button of its card: where a reader starts, such as the
 #            installation, with its icon, its label and its address
 #   demo     the link below the text of its card to a page where a reader tries it
@@ -300,21 +299,45 @@ note.en = "The latest releases and the numbers of the tests and of the Scorecard
 note.de = "Die neuesten Releases und die Zahlen der Tests und der Scorecard kommen beim Laden der Seite aus dem [Dashboard](https://dennis-otto.github.io/repo-blueprint/dashboard/) und folgen ihm innerhalb von zwei Stunden; ein Strich steht für eine Zahl, die es nicht hat. Die Stufe der OpenSSF Best Practices liest der Build jeden Tag von [bestpractices.dev](https://www.bestpractices.dev/)."
 
 [[group]]
-id = "home-and-archive"
-heading.en = "For the smart home and the document archive"
-heading.de = "Für das smarte Zuhause und das Dokumentenarchiv"
-note.en = "[Paperless Sync](https://dennis-otto.github.io/paperless-sync/) and [Paperless Unified Search](https://dennis-otto.github.io/paperless-unified-search/) are made to work together: the first keeps every finished document of Paperless-ngx as a file in Nextcloud, and a match of the second opens that file in the viewer of Nextcloud."
-note.de = "[Paperless Sync](https://dennis-otto.github.io/paperless-sync/) und [Paperless Unified Search](https://dennis-otto.github.io/paperless-unified-search/) sind füreinander gemacht: Die erste legt jedes fertige Dokument aus Paperless-ngx als Datei in Nextcloud ab, und ein Treffer der zweiten öffnet genau diese Datei im Viewer von Nextcloud."
+id = "darts"
+former = ["home-and-archive"]
+icon = "material-bullseye-arrow"
+have.en = "An Autodarts board"
+have.de = "Ein Autodarts-Board"
+heading.en = "Play darts with an Autodarts board"
+heading.de = "Darts spielen mit einem Autodarts-Board"
+note.en = "HomeDarts plays with any other dartboard too. Both are unofficial community projects, not affiliated with Autodarts."
+note.de = "HomeDarts spielt auch mit jeder anderen Dartscheibe. Beide sind inoffizielle Community-Projekte ohne Verbindung zu Autodarts."
+
+[[group]]
+id = "documents"
+icon = "material-file-document-multiple"
+have.en = "Paperless-ngx and Nextcloud"
+have.de = "Paperless-ngx und Nextcloud"
+heading.en = "Keep and find documents in Nextcloud"
+heading.de = "Dokumente in Nextcloud ablegen und finden"
+note.en = "Each works alone, and they are made to work together: Paperless Sync keeps every finished document of Paperless-ngx as a file in Nextcloud, and a match of Paperless Unified Search opens that file."
+note.de = "Jede funktioniert allein, und sie sind füreinander gemacht: Paperless Sync legt jedes fertige Dokument aus Paperless-ngx als Datei in Nextcloud ab, und ein Treffer von Paperless Unified Search öffnet genau diese Datei."
 
 [[group]]
 id = "workshop"
-heading.en = "For the workshop"
-heading.de = "Für die Werkstatt"
+icon = "material-laser-pointer"
+have.en = "An xTool X1, O1 or C1"
+have.de = "Ein xTool X1, O1 oder C1"
+heading.en = "Design for an xTool machine"
+heading.de = "Designs für eine xTool-Maschine"
+note.en = "An unofficial community project, not affiliated with xTool."
+note.de = "Ein inoffizielles Community-Projekt ohne Verbindung zu xTool."
 
 [[group]]
 id = "maintainers"
-heading.en = "For maintainers on GitHub"
-heading.de = "Für Maintainer auf GitHub"
+icon = "material-source-repository-multiple"
+have.en = "Repositories on GitHub"
+have.de = "Repositorys auf GitHub"
+heading.en = "Look after repositories on GitHub"
+heading.de = "Repositorys auf GitHub pflegen"
+note.en = "Every project of this website comes from Repo Blueprint, and the other two look after them all; the [dashboard](https://dennis-otto.github.io/repo-blueprint/dashboard/) shows the state of each."
+note.de = "Jedes Projekt dieser Website kommt aus Repo Blueprint, und die beiden anderen kümmern sich um alle; das [Dashboard](https://dennis-otto.github.io/repo-blueprint/dashboard/) zeigt den Stand jedes einzelnen."
 
 [[project]]
 slug = "homedarts-for-autodarts"
@@ -328,7 +351,7 @@ requires.file = "hacs.json"
 requires.field = "homeassistant"
 requires.text.en = "Home Assistant {} or newer"
 requires.text.de = "Home Assistant {} oder neuer"
-group = "home-and-archive"
+group = "darts"
 icon = "material-bullseye-arrow"
 name.en = "HomeDarts for Autodarts"
 name.de = "HomeDarts for Autodarts"
@@ -336,14 +359,14 @@ short.en = "HomeDarts"
 short.de = "HomeDarts"
 tagline.en = "Autodarts boards in Home Assistant, local and in realtime"
 tagline.de = "Autodarts-Boards in Home Assistant, lokal und in Echtzeit"
-summary.en = "Your Autodarts board, live in Home Assistant, straight from your network and without a cloud account: X01, Cricket, party and training games, tournaments and a bot, your statistics as heatmaps, and lights and speakers that play along. A Granboard joins in over Bluetooth, any other dartboard with its darts entered by hand. An unofficial community project, not affiliated with Autodarts."
-summary.de = "Dein Autodarts-Board live in Home Assistant, direkt aus deinem Netzwerk und ohne Cloud-Konto: X01, Cricket, Party- und Trainingsspiele, Turniere und ein Bot, deine Statistiken als Heatmaps, dazu Licht und Lautsprecher, die mitspielen. Ein Granboard ist über Bluetooth dabei, jede andere Dartscheibe mit von Hand eingegebenen Darts. Ein inoffizielles Community-Projekt ohne Verbindung zu Autodarts."
+summary.en = "Your board live on a dashboard of Home Assistant: every dart a moment after it lands, X01, Cricket, party and training games, tournaments and a bot, and your statistics as heatmaps. Lights and speakers play along. All of it runs in your own network, without a cloud account."
+summary.de = "Dein Board live in einem Dashboard von Home Assistant: jeder Dart kurz nach dem Einschlag, X01, Cricket, Party- und Trainingsspiele, Turniere und ein Bot, dazu deine Statistiken als Heatmaps. Licht und Lautsprecher spielen mit. Alles läuft in deinem Netzwerk, ohne Cloud-Konto."
 image.en = "images/projects/homedarts-for-autodarts.webp"
 image.de = "images/projects/de/homedarts-for-autodarts.webp"
-alt.en = "The social preview of HomeDarts for Autodarts: its icon, its name and what it does, an Autodarts board live in Home Assistant, local and in realtime, beside a picture of the project."
-alt.de = "Logo, Name und Kurzbeschreibung von HomeDarts for Autodarts, Autodarts-Boards in Home Assistant, lokal und in Echtzeit, neben einem Bildschirmfoto des Projekts auf Deutsch."
-drawing.screenshot = "docs/images/de/card.png"
-drawing.logo = "docs/branding/icon.svg"
+alt.en = "HomeDarts for Autodarts on a dashboard of Home Assistant: the points of the visit, its darts and the numbers of the session beside the dartboard, which shows where the darts are."
+alt.de = "HomeDarts for Autodarts in einem Dashboard von Home Assistant: die Punkte der Aufnahme, ihre Darts und die Zahlen der Sitzung neben der Dartscheibe, die zeigt, wo die Darts stecken."
+drawing.screenshot.en = "docs/images/en/card.png"
+drawing.screenshot.de = "docs/images/de/card.png"
 drawing.accent = "#4fd1c5"
 # The Marketplace, which came with Home Assistant 2026.11 in the place of HACS; the
 # guide behind the Docs button has the steps for an older one.
@@ -378,7 +401,7 @@ requires.field.chrome = "minimum_chrome_version"
 requires.field.firefox = "browser_specific_settings.gecko.strict_min_version"
 requires.text.en = "Chrome or Edge {chrome} or newer and Firefox {firefox} or newer, on the desktop"
 requires.text.de = "Chrome oder Edge {chrome} oder neuer und Firefox {firefox} oder neuer, auf dem Desktop"
-group = "home-and-archive"
+group = "darts"
 icon = "material-account-switch"
 name.en = "Player Switch for Autodarts"
 name.de = "Player Switch for Autodarts"
@@ -386,17 +409,17 @@ short.en = "Player Switch"
 short.de = "Player Switch"
 tagline.en = "One shared Autodarts display, everyone on their own account, one tap to switch"
 tagline.de = "Ein gemeinsames Autodarts-Display, jeder im eigenen Konto, ein Tipp zum Wechseln"
-summary.en = "Everyone plays under their own Autodarts account at a shared display: a tap on a tile switches the player, with no password and no sign-in page, since the account that steps aside stays signed in. A browser extension for Chrome, Edge and Firefox; everything stays on that computer. An unofficial community project, not affiliated with Autodarts."
-summary.de = "An einem gemeinsamen Display spielt jede Person unter ihrem eigenen Autodarts-Konto: Ein Tipp auf eine Kachel wechselt die Spieler, ohne Passwort und ohne Anmeldeseite, denn das Konto, das Platz macht, bleibt angemeldet. Eine Browser-Erweiterung für Chrome, Edge und Firefox; alles bleibt auf diesem Computer. Ein inoffizielles Community-Projekt ohne Verbindung zu Autodarts."
+summary.en = "One display at the board, and everyone plays under their own Autodarts account: a tap on a tile switches the player, without a password and without a sign-in page. A browser extension for Chrome and Edge; Firefox runs it too, until you close it. Everything stays on that computer."
+summary.de = "Ein Display am Board, und jede Person spielt unter ihrem eigenen Autodarts-Konto: Ein Tipp auf eine Kachel wechselt die Spieler, ohne Passwort und ohne Anmeldeseite. Eine Browser-Erweiterung für Chrome und Edge; auch Firefox führt sie aus, bis du ihn schließt. Alles bleibt auf diesem Computer."
 image.en = "images/projects/player-switch-for-autodarts.webp"
 image.de = "images/projects/de/player-switch-for-autodarts.webp"
-alt.en = "The social preview of Player Switch for Autodarts: its icon, its name and what it does, everyone on their own account and one tap to switch, beside the popup that its icon in the toolbar of the browser opens on Autodarts, with the accounts to switch to."
-alt.de = "Logo, Name und Kurzbeschreibung von Player Switch for Autodarts, ein gemeinsames Autodarts-Display, jede Person im eigenen Konto und ein Tipp zum Wechseln, neben dem Popup auf Deutsch, das sein Symbol in der Symbolleiste des Browsers auf Autodarts öffnet, mit den Konten zum Wechseln."
-drawing.screenshot = "docs/images/popup.de.dark.png"
-drawing.logo = "extension/icons/icon-128.png"
+alt.en = "Player Switch for Autodarts on the display at the board: the question who is playing over the match, with a large tile for each saved account."
+alt.de = "Player Switch for Autodarts auf dem Display am Board: über dem Match die Frage, wer spielt, mit einer großen Kachel für jedes gespeicherte Konto."
+drawing.screenshot.en = "docs/images/switcher.dark.png"
+drawing.screenshot.de = "docs/images/switcher.de.dark.png"
 drawing.accent = "#8ea2ff"
-# The popup runs on below the screenshot, as in the social preview of the extension.
 drawing.hangs = true
+# The popup runs on below the screenshot, as in the social preview of the extension.
 start.icon = "material-download"
 # The Chrome Web Store, which keeps the extension up to date in Chrome, Edge and
 # the other browsers built on Chromium; Firefox users find the steps on the
@@ -420,21 +443,22 @@ requires.field.min = "dependencies/nextcloud@min-version"
 requires.field.max = "dependencies/nextcloud@max-version"
 requires.text.en = "Nextcloud {min} to {max} and Paperless-ngx"
 requires.text.de = "Nextcloud {min} bis {max} und Paperless-ngx"
-group = "home-and-archive"
+group = "documents"
 icon = "material-file-sync"
 name.en = "Paperless Sync"
 name.de = "Paperless Sync"
 tagline.en = "Paperless-ngx documents as an archive in Nextcloud"
 tagline.de = "Dokumente aus Paperless-ngx als Archiv in Nextcloud"
-summary.en = "Your finished Paperless-ngx documents as files in Nextcloud, in folders that stay in order by themselves: a new title renames a file, a new correspondent moves it. Open, share and sync them like any other file, in the browser, on the desktop and on the phone. A Nextcloud app, which can also hand files from an inbox in Nextcloud to Paperless."
-summary.de = "Deine fertigen Dokumente aus Paperless-ngx als Dateien in Nextcloud, in Ordnern, die von selbst in Ordnung bleiben: Ein neuer Titel benennt eine Datei um, ein neuer Korrespondent verschiebt sie. Öffne, teile und synchronisiere sie wie jede andere Datei, im Browser, am Desktop und auf dem Handy. Eine Nextcloud-App, die auf Wunsch auch Dateien aus einem Eingang in Nextcloud an Paperless weiterreicht."
+summary.en = "Your finished Paperless-ngx documents as files in Nextcloud, in folders that stay in order by themselves: a new title renames a file, a new correspondent moves it. Share and sync them like any other file. It can also hand files from an inbox in Nextcloud to Paperless."
+summary.de = "Deine fertigen Dokumente aus Paperless-ngx als Dateien in Nextcloud, in Ordnern, die von selbst in Ordnung bleiben: Ein neuer Titel benennt eine Datei um, ein neuer Korrespondent verschiebt sie. Teile und synchronisiere sie wie jede andere Datei. Auf Wunsch reicht die App auch Dateien aus einem Eingang in Nextcloud an Paperless weiter."
 image.en = "images/projects/paperless-sync.webp"
 image.de = "images/projects/de/paperless-sync.webp"
-alt.en = "The social preview of Paperless Sync: its icon, its name and what it does, the documents of Paperless-ngx as an archive in Nextcloud, beside a picture of the project."
-alt.de = "Logo, Name und Kurzbeschreibung von Paperless Sync, die Dokumente aus Paperless-ngx als Archiv in Nextcloud, neben einem Bildschirmfoto des Projekts auf Deutsch."
-drawing.screenshot = "docs/images/de/archive-dark.png"
-drawing.logo = "img/app.svg"
+alt.en = "The archive of Paperless Sync in the files of Nextcloud: a tree of folders by correspondent, document type and year, and beside it the documents of one folder."
+alt.de = "Das Archiv von Paperless Sync in den Dateien von Nextcloud: ein Baum aus Ordnern nach Korrespondent, Dokumenttyp und Jahr, und daneben die Dokumente eines Ordners."
+drawing.screenshot.en = "docs/images/archive-dark.png"
+drawing.screenshot.de = "docs/images/de/archive-dark.png"
 drawing.accent = "#4ade80"
+drawing.hangs = true
 start.icon = "material-download"
 start.label.en = "Nextcloud App Store"
 start.label.de = "Nextcloud App Store"
@@ -454,22 +478,21 @@ requires.field.min = "dependencies/nextcloud@min-version"
 requires.field.max = "dependencies/nextcloud@max-version"
 requires.text.en = "Nextcloud {min} to {max} and Paperless-ngx"
 requires.text.de = "Nextcloud {min} bis {max} und Paperless-ngx"
-group = "home-and-archive"
+group = "documents"
 icon = "material-file-search"
 name.en = "Paperless Unified Search"
 name.de = "Paperless Unified Search"
 tagline.en = "The search of Paperless-ngx in the search of Nextcloud"
 tagline.de = "Die Suche von Paperless-ngx in der Suche von Nextcloud"
-summary.en = "Finds your Paperless-ngx documents by the words inside them, right in the search of Nextcloud. A result opens the file in the viewer of Nextcloud, and everyone sees only the documents whose files they may open. A Nextcloud app that needs no search index of its own."
-summary.de = "Findet deine Dokumente aus Paperless-ngx an den Wörtern, die darin stehen, direkt in der Suche von Nextcloud. Ein Treffer öffnet die Datei im Viewer von Nextcloud, und alle sehen nur die Dokumente, deren Dateien sie öffnen dürfen. Eine Nextcloud-App, die keinen eigenen Suchindex braucht."
-image.en = "images/projects/paperless-unified-search.webp"
-image.de = "images/projects/de/paperless-unified-search.webp"
-alt.en = "The social preview of Paperless Unified Search: its icon, its name and what it does, the search of Paperless-ngx in the search of Nextcloud, beside a picture of the project."
-alt.de = "Logo, Name und Kurzbeschreibung von Paperless Unified Search, die Suche von Paperless-ngx in der Suche von Nextcloud, neben einem Bildschirmfoto des Projekts."
+summary.en = "Finds your Paperless-ngx documents by the words inside them, right in the search of Nextcloud. A result opens the file in the viewer of Nextcloud, and everyone sees only the documents whose files they may open. It needs no search index of its own."
+summary.de = "Findet deine Dokumente aus Paperless-ngx an den Wörtern, die darin stehen, direkt in der Suche von Nextcloud. Ein Treffer öffnet die Datei im Viewer von Nextcloud, und alle sehen nur die Dokumente, deren Dateien sie öffnen dürfen. Einen eigenen Suchindex braucht die App nicht."
+image = "images/projects/paperless-unified-search.webp"
+alt.en = "Paperless Unified Search in the search of Nextcloud: below the matching files, a list of the matching documents of Paperless-ngx, each with its date and its correspondent."
+alt.de = "Paperless Unified Search in der Suche von Nextcloud: unter den gefundenen Dateien eine Liste der gefundenen Dokumente aus Paperless-ngx, jedes mit Datum und Korrespondent."
 # It has no screenshots in German yet, so its German picture shows the English one.
-drawing.screenshot = "screenshots/01-unified-search-dark.png"
-drawing.logo = "img/app.svg"
+drawing.screenshot = "screenshots/01-unified-search-alone.png"
 drawing.accent = "#4ade80"
+drawing.hangs = true
 start.icon = "material-download"
 start.label.en = "Nextcloud App Store"
 start.label.de = "Nextcloud App Store"
@@ -493,16 +516,15 @@ name.en = "Promptline"
 name.de = "Promptline"
 tagline.en = "The AI-first design app for the xTool X1 laser, the O1 printer and the C1 cutter"
 tagline.de = "Die Design-App mit KI im Mittelpunkt für den Laser xTool X1, den Drucker O1 und den Cutter C1"
-summary.en = "Describe a part in the chat: Claude Code or Codex draws it in millimetres, checks it for your xTool X1, O1 or C1, shows it in 3D and opens it in xTool Studio with the settings of each layer. One number changes the material or the size, and you can draw by hand as well. A desktop app for Windows, macOS and Linux, whose chat runs on your own Claude or ChatGPT plan. An unofficial community project, not affiliated with xTool."
-summary.de = "Beschreibe ein Teil im Chat: Claude Code oder Codex zeichnet es in Millimetern, prüft es für deinen xTool X1, O1 oder C1, zeigt es in 3D und öffnet es in xTool Studio mit den Einstellungen jeder Ebene. Eine einzige Zahl ändert das Material oder die Größe, und von Hand zeichnen kannst du auch. Eine Desktop-App für Windows, macOS und Linux, deren Chat mit deinem eigenen Abo von Claude oder ChatGPT läuft. Ein inoffizielles Community-Projekt ohne Verbindung zu xTool."
-image.en = "images/projects/promptline.webp"
-image.de = "images/projects/de/promptline.webp"
-alt.en = "The social preview of Promptline: its icon, its name and what it does, the AI-first design app for the xTool X1, O1 and C1, beside a picture of the app."
-alt.de = "Logo, Name und Kurzbeschreibung von Promptline, die Design-App mit KI im Mittelpunkt für xTool X1, O1 und C1, neben einem Bildschirmfoto der App."
+summary.en = "Describe a part in the chat: Claude Code or Codex draws it in millimetres, checks it for your machine, shows it in 3D and opens it in xTool Studio with the settings of each layer. You can draw by hand as well. The chat runs on your own Claude or ChatGPT plan."
+summary.de = "Beschreibe ein Teil im Chat: Claude Code oder Codex zeichnet es in Millimetern, prüft es für deine Maschine, zeigt es in 3D und öffnet es in xTool Studio mit den Einstellungen jeder Ebene. Von Hand zeichnen kannst du auch. Der Chat läuft mit deinem eigenen Abo von Claude oder ChatGPT."
+image = "images/projects/promptline.webp"
+alt.en = "The window of Promptline: a design on the bed of the machine in the look of its material, and beside it the chat with the agent that drew it."
+alt.de = "Das Fenster von Promptline: ein Design auf der Fläche der Maschine im Aussehen seines Materials, und daneben der Chat mit dem Agenten, der es gezeichnet hat."
 # It has no screenshots in German, so its German picture shows the English one.
 drawing.screenshot = "docs/images/screenshots/clock-look.dark.png"
-drawing.logo = "build/icon.svg"
 drawing.accent = "#7aa7ff"
+drawing.hangs = true
 start.icon = "material-download"
 start.label.en = "Download"
 start.label.de = "Herunterladen"
@@ -525,16 +547,15 @@ name.en = "Issue assistant"
 name.de = "Issue-Assistent"
 tagline.en = "A GitHub Action that looks after issues"
 tagline.de = "Eine GitHub Action, die sich um Issues kümmert"
-summary.en = "Every new issue gets a first analysis within minutes: the likely cause in your code, what is still missing, duplicates and labels. The AI only reads, and a job without AI checks its answer before anything is posted. Reminders follow up on open questions, and a fixed issue closes with the release that ships the fix. A GitHub Action for your repository."
-summary.de = "Jedes neue Issue bekommt innerhalb von Minuten eine erste Analyse: die wahrscheinliche Ursache in deinem Code, was noch fehlt, Duplikate und Labels. Die KI liest nur, und ein Job ohne KI prüft ihre Antwort, bevor etwas gepostet wird. Erinnerungen haken bei offenen Fragen nach, und ein behobenes Issue schließt sich mit dem Release, das den Fix bringt. Eine GitHub Action für dein Repository."
-image.en = "images/projects/issue-assistant.webp"
-image.de = "images/projects/de/issue-assistant.webp"
-alt.en = "The social preview of the Issue assistant: its icon, its name and what it does, a GitHub Action that looks after the issues of a repository, beside a picture of the project."
-alt.de = "Logo, Name und Kurzbeschreibung des Issue-Assistenten, eine GitHub Action, die sich um die Issues eines Repositorys kümmert, neben einem Bildschirmfoto des Projekts."
+summary.en = "Every new issue gets a first analysis within minutes: the likely cause in your code, what is still missing, duplicates and labels. The AI only reads, and a job without AI checks its answer before anything is posted. A fixed issue closes with the release that ships the fix."
+summary.de = "Jedes neue Issue bekommt innerhalb von Minuten eine erste Analyse: die wahrscheinliche Ursache in deinem Code, was noch fehlt, Duplikate und Labels. Die KI liest nur, und ein Job ohne KI prüft ihre Antwort, bevor etwas gepostet wird. Ein behobenes Issue schließt sich mit dem Release, das den Fix bringt."
+image = "images/projects/issue-assistant.webp"
+alt.en = "An issue on GitHub with the comment of the Issue assistant below it and the labels that it set, and above it the steps of an issue, from opened to released."
+alt.de = "Issue-Assistent auf GitHub: ein Issue mit seinem Kommentar darunter und den Labels, die er gesetzt hat, und darüber die Schritte eines Issues, vom Öffnen bis zum Release."
 # GitHub and its comments speak English, so its German picture shows them in English.
 drawing.screenshot = "docs/images/hero-still-dark.webp"
-drawing.logo = "docs/assets/logo.svg"
 drawing.accent = "#a78bfa"
+drawing.hangs = true
 start.icon = "material-github"
 start.label.en = "Use the action"
 start.label.de = "Action einsetzen"
@@ -560,16 +581,17 @@ name.en = "Repo Pager"
 name.de = "Repo Pager"
 tagline.en = "A Telegram bot of your own that tells you only what needs you on GitHub"
 tagline.de = "Ein eigener Telegram-Bot, der dir nur meldet, was dich auf GitHub braucht"
-summary.en = "A Telegram bot of your own that writes only when something in your GitHub repositories needs you, never that all is well. A button settles it: send a drafted reply, run a failed check again, merge a green release. You run your own instance on a Cloudflare Worker, so your tokens and the events of your repositories stay yours."
-summary.de = "Ein eigener Telegram-Bot, der nur schreibt, wenn dich etwas in deinen GitHub-Repositorys braucht, nie, dass alles gut ist. Ein Knopf erledigt es: einen Antwortentwurf senden, eine fehlgeschlagene Prüfung neu starten, ein grünes Release mergen. Du betreibst deine eigene Instanz auf einem Cloudflare Worker, damit deine Tokens und die Ereignisse deiner Repositorys deine bleiben."
+summary.en = "A Telegram bot of your own that writes only when something in your GitHub repositories needs you, never that all is well. A button settles it: send a drafted reply, run a failed check again, merge a green release. It runs on a Cloudflare Worker of yours, so your tokens stay with you."
+summary.de = "Ein eigener Telegram-Bot, der nur schreibt, wenn dich etwas in deinen GitHub-Repositorys braucht, nie, dass alles gut ist. Ein Knopf erledigt es: einen Antwortentwurf senden, eine fehlgeschlagene Prüfung neu starten, ein grünes Release mergen. Er läuft auf deinem eigenen Cloudflare Worker, deine Tokens bleiben also bei dir."
 image.en = "images/projects/repo-pager.webp"
 image.de = "images/projects/de/repo-pager.webp"
-alt.en = "The social preview of Repo Pager: its icon, its name and what it does, a message to a GitHub maintainer only when something needs them, beside the messages of the pager in Telegram with their buttons."
-alt.de = "Symbol, Name und Kurzbeschreibung von Repo Pager, ein eigener Telegram-Bot, der dir nur meldet, was dich auf GitHub braucht, neben einem Bild des Projekts auf Deutsch."
+alt.en = "A message of Repo Pager in Telegram: a release that is ready, with what it changes and that every check is green, and below it the buttons that merge it, put it off or ignore it."
+alt.de = "Eine Nachricht von Repo Pager in Telegram: ein Release, das bereit ist, mit dem, was es ändert, und dass jede Prüfung grün ist, und darunter die Knöpfe, die es mergen, verschieben oder ignorieren."
 # It has no screenshots in German, so its German picture shows the German diagram
 # of how it works; it has no logo of its own as a file, so the picture shows the
 # icon of its card.
-drawing.screenshot = "docs/images/diagrams/how-the-pager-works.de.dark.svg"
+drawing.screenshot.en = "docs/images/screenshots/chat-release-en.dark.png"
+drawing.screenshot.de = "docs/images/screenshots/chat-release-de.dark.png"
 drawing.accent = "#f38020"
 start.icon = "material-cog-outline"
 start.label.en = "Set up"
@@ -600,16 +622,16 @@ name.en = "Repo Blueprint"
 name.de = "Repo Blueprint"
 tagline.en = "The template all of these repositories are made from"
 tagline.de = "Die Vorlage, aus der all diese Repositorys entstehen"
-summary.en = "Starts a repository that tests, releases, secures and updates itself: a Home Assistant integration, a Nextcloud app, a GitHub Action, a package, a browser extension, a desktop app, a container and more. A bot brings every repository up to each new release, all of these projects too, which are made from this Copier template."
-summary.de = "Legt ein Repository an, das sich selbst testet, veröffentlicht, absichert und aktualisiert: eine Home-Assistant-Integration, eine Nextcloud-App, eine GitHub Action, ein Paket, eine Browser-Erweiterung, eine Desktop-App, einen Container und mehr. Ein Bot bringt jedes Repository auf jede neue Version, auch all diese Projekte, die aus dieser Copier-Vorlage entstehen."
-image.en = "images/projects/repo-blueprint.webp"
-image.de = "images/projects/de/repo-blueprint.webp"
-alt.en = "The social preview of Repo Blueprint: its icon, its name and what it does, the template that all of these repositories are made from, beside a picture of the project."
-alt.de = "Symbol, Name und Kurzbeschreibung von Repo Blueprint, die Vorlage, aus der all diese Repositorys entstehen, neben einem Bildschirmfoto des Projekts."
+summary.en = "Starts a repository that tests, releases, secures and updates itself: a Home Assistant integration, a Nextcloud app, a GitHub Action, a package, a desktop app, a container and more. A bot then brings each new release of the template to every repository made from it."
+summary.de = "Legt ein Repository an, das sich selbst testet, veröffentlicht, absichert und aktualisiert: eine Home-Assistant-Integration, eine Nextcloud-App, eine GitHub Action, ein Paket, eine Desktop-App, einen Container und mehr. Ein Bot bringt danach jedes neue Release der Vorlage in jedes Repository daraus."
+image = "images/projects/repo-blueprint.webp"
+alt.en = "A pull request of a repository made from Repo Blueprint, with the comment of its PR coach: the checks, the release that the change goes out with, and the coverage of the tests."
+alt.de = "Ein Pull Request eines Repositorys aus Repo Blueprint mit dem Kommentar seines PR-Coachs: die Prüfungen, das Release, mit dem die Änderung erscheint, und die Testabdeckung."
 # GitHub speaks English, so its German picture shows it in English; it has no logo
 # of its own as a file, so the picture shows the icon of its card.
 drawing.screenshot = "docs/images/github-pr-coach.dark.png"
 drawing.accent = "#60a5fa"
+drawing.hangs = true
 start.icon = "material-rocket-launch"
 start.label.en = "Start a repository"
 start.label.de = "Repository anlegen"

@@ -6,11 +6,10 @@ but the standard library. The code is in the package .github/hub/ beside it, a m
 for each concern; hub/__init__.py lists them. Run as a script, this file writes the
 table of the projects in README.md and in the German README.de.md, or checks that both
 tables are current and that the map of the projects in docs/diagrams/ has a node of
-each, as scripts/check-project.sh does; it lists the pictures of the cards
-that scripts/project-pictures.sh makes from the social preview of each repository, in
-the first language, and writes the pages from which it draws those of the other
-languages that have a picture of their own, with the icon of a card from Material for
-MkDocs when it needs one:
+each, as scripts/check-project.sh does; it writes the pages from which
+scripts/project-pictures.sh draws the pictures of the cards, each with a screenshot of
+the repository of its project, and lists those that are the social preview of a
+repository instead:
 
     python3 -I .github/mkdocs_project.py --write
     python3 -I .github/mkdocs_project.py --check
@@ -61,7 +60,7 @@ from hub.events import (
     on_serve,
 )
 from hub.fix import network
-from hub.pictures import DRAWING, DrawingError, drawings, pictures, theme_icons
+from hub.pictures import DRAWING, drawings, pictures
 from hub.reader import load
 from hub.render import MAP, README, WRITE, map_problems, readme, readmes
 from hub.sitecheck import site_check
@@ -113,7 +112,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         "--pictures",
         action="store_true",
         help="list the repository, the address of its social preview, the picture "
-        "and the license of every card whose picture comes from a repository, for "
+        "and the license of every card whose picture is that preview, for "
         "scripts/project-pictures.sh",
     )
     mode.add_argument(
@@ -122,8 +121,8 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         type=Path,
         help=f"write the page of {DRAWING} for every picture of a card that the "
         "hub draws into FOLDER, and list the repository, the picture, the license, "
-        "the page, and the address and the file of its screenshot and of its logo "
-        "of each, for scripts/project-pictures.sh",
+        "the page, and the address and the file of the screenshot of each, for "
+        "scripts/project-pictures.sh",
     )
     mode.add_argument(
         "--network",
@@ -182,8 +181,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
             return 0
         if arguments.drawings is not None:
             template = (root / DRAWING).read_text(encoding="utf-8")
-            listed = drawings(catalog, arguments.drawings, template, theme_icons())
-            sys.stdout.write(listed)
+            sys.stdout.write(drawings(catalog, arguments.drawings, template))
             return 0
         # Every README is read and its table made before one is written, so that
         # a README without its markers leaves the others as they are.
@@ -192,7 +190,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
             current = (root / name).read_text(encoding="utf-8")
             texts[name] = (current, readme(current, catalog, language))
         problems = map_problems(catalog, root) if arguments.check else []
-    except (CatalogError, DrawingError, OSError) as error:
+    except (CatalogError, OSError) as error:
         print(error, file=sys.stderr)
         return 1
     differs = False

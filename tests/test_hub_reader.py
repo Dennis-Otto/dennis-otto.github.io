@@ -308,16 +308,18 @@ def test_the_catalog_must_list_groups(groups: object) -> None:
     ]
 
 
-def test_a_group_has_a_heading_and_may_have_a_note() -> None:
+def test_a_group_has_a_heading_and_may_have_a_note_and_former_anchors() -> None:
     note = {"en": "[Both](#tool) work together.", "de": "[Beide](#tool) zusammen."}
     data = catalog_data(entry(), entry("other", group="more"))
-    data["group"].append(group_data("more", note=note))
+    data["group"].append(group_data("more", note=note, former=["old"]))
+    heading = {"en": "Tools", "de": "Werkzeuge"}
+    have = {"en": "A tool", "de": "Ein Werkzeug"}
 
     catalog = hub.reader.read(data)
 
     assert catalog.groups == (
-        hub.catalog.Group("tools", {"en": "Tools", "de": "Werkzeuge"}, None),
-        hub.catalog.Group("more", {"en": "Tools", "de": "Werkzeuge"}, note),
+        hub.catalog.Group("tools", heading, None, "material-tools", have),
+        hub.catalog.Group("more", heading, note, "material-tools", have, ("old",)),
     )
     assert [[p.slug for p in catalog.members(group)] for group in catalog.groups] == [
         ["tool"],
@@ -411,8 +413,24 @@ def test_former_names_no_folder_or_anchor_that_is_in_use() -> None:
         f"tool: former names 'tools', {in_use}",
         f"tool: former names 'two', {in_use}",
         f"tool: former names 'docs-of-two', {in_use}",
-        "tool: former names 'shared', which another project names too.",
-        "two: former names 'shared', which another project names too.",
+        "tool: former names 'shared', which another project or group names too.",
+        "two: former names 'shared', which another project or group names too.",
+    ]
+
+
+def test_the_former_anchor_of_a_group_is_none_that_is_in_use() -> None:
+    data = catalog_data(entry(former=["shared"]))
+    data["group"][0]["former"] = ["tool", "tools", "shared", "old"]
+    in_use = (
+        "which the address or the home page uses already: as a language, the folder "
+        "of a website, a slug or the id of a group."
+    )
+
+    assert problems(data) == [
+        f"group tools: former names 'tool', {in_use}",
+        f"group tools: former names 'tools', {in_use}",
+        "group tools: former names 'shared', which another project or group names too.",
+        "tool: former names 'shared', which another project or group names too.",
     ]
 
 
@@ -511,17 +529,22 @@ def test_every_problem_of_a_group_is_named() -> None:
         "more",
         group_data("Bad Id"),
         group_data("tools", note="One language"),
-        group_data("empty"),
+        group_data("empty", icon="Tools", have={"en": "A tool"}, former="old"),
     ]
 
     assert problems(data) == [
-        "group 2: colour is unknown; known are id, heading, note.",
+        "group 2: colour is unknown; known are id, former, icon, have, heading, note.",
         "group 2: id is missing.",
         "group 2: heading.de is missing.",
         "group 3 must be a table.",
         "group 4: id must be lowercase letters, digits and hyphens, such as "
         "homedarts-for-autodarts, not 'Bad Id'.",
         "group tools: note needs a text in every language: note.en, note.de.",
+        "group empty: icon must be an icon of Material for MkDocs, such as "
+        "material-download, not 'Tools'.",
+        "group empty: have.de is missing.",
+        "group empty: former must list the anchors that it had before, such as "
+        '["tools"].',
         "other: group must be lowercase letters, digits and hyphens, such as "
         "homedarts-for-autodarts, not 'Bad Id'.",
         "group tools: id names more than one group.",
@@ -599,7 +622,7 @@ def test_a_picture_may_have_a_file_in_each_language() -> None:
         own_pictures(),
         {"en": "The tool at work", "de": "Das Werkzeug bei der Arbeit"},
         hub.catalog.Drawing(
-            {"de": "docs/images/de/shot.png"}, "docs/logo.svg", "#14b8a6"
+            {"en": "docs/images/shot.png", "de": "docs/images/de/shot.png"}, "#14b8a6"
         ),
     )
 
@@ -610,8 +633,20 @@ def test_a_language_without_a_picture_of_its_own_takes_that_of_the_first() -> No
 
     assert picture is not None
     assert picture.src == dict.fromkeys(("en", "de"), "images/projects/tool.webp")
-    # The social preview makes it in every language, so the hub draws none.
+    # Without a drawing, the social preview makes it in every language.
     assert picture.drawing is None
+
+
+def test_the_hub_draws_the_one_picture_of_every_language_once() -> None:
+    # Such as a screenshot of a product whose windows speak English alone.
+    drawing = drawing_data(screenshot="docs/images/shot.png")
+    picture = hub.reader.read(catalog_data(entry(drawing=drawing))).projects[0].picture
+
+    assert picture is not None
+    assert picture.src == dict.fromkeys(("en", "de"), "images/projects/tool.webp")
+    assert picture.drawing == hub.catalog.Drawing(
+        {"en": "docs/images/shot.png"}, "#14b8a6"
+    )
 
 
 def test_the_picture_of_the_first_language_is_needed() -> None:
@@ -643,13 +678,11 @@ def test_the_hub_draws_the_picture_of_its_own_in_a_further_language() -> None:
     ]
 
 
-def test_a_drawing_is_for_a_picture_of_its_own_of_a_project_with_a_repo() -> None:
+def test_a_drawing_is_for_a_project_with_a_repo() -> None:
     # A picture of a project without a repo is made by hand, in every language.
     board = without_repo(drawn("board"))
 
-    assert problems(catalog_data(entry(drawing=drawing_data()), board)) == [
-        "tool: drawing is for a project with a repo whose image has a file of its "
-        "own in a language after the first, such as image.de.",
+    assert problems(catalog_data(entry(), board)) == [
         "board: drawing is for a project with a repo.",
     ]
 
@@ -660,25 +693,20 @@ def test_a_drawing_is_for_a_picture_of_its_own_of_a_project_with_a_repo() -> Non
         ("docs/images/de/shot.png", "drawing must be a table."),
         (
             drawing_data(size=2),
-            "drawing.size is unknown; known are screenshot, logo, accent, hangs.",
+            "drawing.size is unknown; known are screenshot, accent, hangs.",
         ),
         ({"accent": "#14b8a6"}, "drawing.screenshot is missing."),
         (
             drawing_data(screenshot=".github/shot.png"),
             "drawing.screenshot must be the path of a JPEG, PNG, SVG or WebP of the "
-            "repository, such as docs/images/de/card.png, not '.github/shot.png'.",
+            "repository, such as docs/images/en/card.png, not '.github/shot.png'.",
         ),
         (
             # Chromium would catch an animation at any frame.
             drawing_data(screenshot="docs/images/de/demo.gif"),
             "drawing.screenshot must be the path of a JPEG, PNG, SVG or WebP of the "
-            "repository, such as docs/images/de/card.png, not "
+            "repository, such as docs/images/en/card.png, not "
             "'docs/images/de/demo.gif'.",
-        ),
-        (
-            drawing_data(logo="../logo.svg"),
-            "drawing.logo must be the path of a JPEG, PNG, SVG or WebP of the "
-            "repository, such as docs/branding/icon.svg, not '../logo.svg'.",
         ),
         (
             drawing_data(accent="#14B8A6"),
@@ -686,7 +714,7 @@ def test_a_drawing_is_for_a_picture_of_its_own_of_a_project_with_a_repo() -> Non
             "such as #14b8a6, not '#14B8A6'.",
         ),
         (
-            {"screenshot": "docs/images/de/shot.png"},
+            {"screenshot": "docs/images/shot.png"},
             "drawing.accent is missing.",
         ),
         (
@@ -699,19 +727,19 @@ def test_a_drawing_names_each_of_its_problems(drawing: object, problem: str) -> 
     assert problems(catalog_data(drawn(drawing=drawing))) == [f"tool: {problem}"]
 
 
-def test_a_drawing_may_have_a_screenshot_in_each_language_that_it_draws() -> None:
-    project = drawn(drawing=drawing_data(screenshot={"de": "docs/de/shot.webp"}))
+def test_a_drawing_may_have_the_same_screenshot_in_every_language() -> None:
+    project = drawn(drawing=drawing_data(screenshot="docs/images/shot.webp"))
     picture = hub.reader.read(catalog_data(project)).projects[0].picture
 
     assert picture is not None
     assert picture.drawing == hub.catalog.Drawing(
-        {"de": "docs/de/shot.webp"}, "docs/logo.svg", "#14b8a6"
+        dict.fromkeys(("en", "de"), "docs/images/shot.webp"), "#14b8a6"
     )
 
 
 def test_a_drawing_frames_its_screenshot_unless_it_hangs() -> None:
-    # A screenshot cut at its foot already, such as a popup below the toolbar of a
-    # browser, hangs from the top of the picture and runs off its bottom edge.
+    # Such as the window of an app, which hangs from the top of the picture and runs
+    # off its bottom edge.
     pictures = [
         hub.reader.read(catalog_data(drawn(drawing=drawing))).projects[0].picture
         for drawing in (drawing_data(), drawing_data(hangs=True))
@@ -725,15 +753,16 @@ def test_a_drawing_frames_its_screenshot_unless_it_hangs() -> None:
 
 
 def test_a_drawing_has_a_screenshot_for_each_language_that_it_draws_alone() -> None:
-    screenshot = {"en": "docs/en/shot.png", "fr": "docs/fr/shot.png"}
-    project = drawn(drawing=drawing_data(screenshot=screenshot))
+    screenshot = {"de": "docs/de/shot.png", "fr": "docs/fr/shot.png"}
+    # The card has one picture in every language, which is that of the first.
+    project = entry(drawing=drawing_data(screenshot=screenshot))
 
     assert problems(catalog_data(project)) == [
         "tool: drawing.screenshot.fr is in a language that languages doesn't list "
         "(en, de).",
-        "tool: drawing.screenshot.en is for a language whose picture the hub doesn't "
-        "draw; it draws only those of de.",
-        "tool: drawing.screenshot.de is missing.",
+        "tool: drawing.screenshot.de is for a language whose picture the hub doesn't "
+        "draw; it draws only those of en.",
+        "tool: drawing.screenshot.en is missing.",
     ]
 
 

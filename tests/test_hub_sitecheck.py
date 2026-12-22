@@ -431,7 +431,7 @@ def test_llms_txt_of_the_website_is_the_map_that_llmstxt_org_describes(
     )
     broken = (
         llms.replace("# Dennis Otto\n", "# Someone\n", 1)
-        .replace("## For maintainers on GitHub\n", "## Maintainers\n")
+        .replace("## Look after repositories on GitHub\n", "## Maintainers\n")
         .replace(f"{paperless}\n", "")
         + "Some text\n"
         + f"  - [Old]({SITE}old.html)\n"
@@ -454,7 +454,7 @@ def test_llms_txt_of_the_website_is_the_map_that_llmstxt_org_describes(
         ),
         (
             "llms.txt",
-            "has no section ## For maintainers on GitHub: llms_txt() of "
+            "has no section ## Look after repositories on GitHub: llms_txt() of "
             ".github/hub/address.py writes one for every group of projects.toml",
         ),
         (
@@ -715,8 +715,8 @@ def test_the_pictures_of_the_first_group_load_at_once_in_the_website(
     assert len(found) == 2 * len(hub.reader.load(ROOT).members(first))
     assert found[-1] == (
         "de/index.html",
-        "loads images/projects/de/paperless-unified-search.webp, the picture of the "
-        "card of paperless-unified-search, only as it comes into view, though its "
+        "loads images/projects/de/player-switch-for-autodarts.webp, the picture of the "
+        "card of player-switch-for-autodarts, only as it comes into view, though its "
         "group is in view as the page opens: section() of .github/hub/render.py "
         'gives the pictures of the first group loading="eager", which lazy() of '
         ".github/mkdocs_blueprint.py leaves as it is",

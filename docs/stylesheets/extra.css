@@ -35,23 +35,25 @@
 }
 
 /* The hero of the home page, overrides/home.html: the navy of the social previews of
-   the projects with a glow of teal, the same in light and dark mode. Every text has
-   at least the contrast of 4.5:1 that WCAG asks for, measured against the lightest
-   point of the band, the middle of the glow (#10343a), and the navy (#0a0f1d):
-     #f8fafc  the heading and the label of the outlined button   13.1:1  18.9:1
-     #cbd5e1  the lead                                            8.9:1  12.8:1
-     #0a0f1d  the label of the light button, on #f8fafc                  18.9:1
-     #0a0f1d  the label of a button under the pointer or in focus,
-              on #5eead4                                                  13.4:1
-   The outline of the outlined button, #94a3b8, has 4.6:1 to the glow and 7.6:1 to
-   the navy, more than the 3:1 of a border. */
+   the projects with a glow of teal, the same in light and dark mode. On the left it
+   says what the projects are for, and on the right what a reader may have, each a link
+   to the projects for it. Every text has at least the contrast of 4.5:1 that WCAG asks
+   for, measured against the lightest point of the band, the middle of the glow
+   (#10343a), and the navy (#0a0f1d):
+     #f8fafc  the heading, and a link on its own background,
+              white at 7 %, which makes the glow #214248             10.4:1  15.5:1
+     #cbd5e1  the name, the lead, the words before the links and
+              the sentence about the search                           8.9:1  12.8:1
+     #0a0f1d  a link under the pointer or in focus, on #5eead4               13.4:1
+   The border of a link, #94a3b8, has 4.6:1 to the glow and 7.6:1 to the navy, more
+   than the 3:1 of a border. */
 .md-typeset .hub-hero {
   display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 1.2rem;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 1rem 2rem;
   align-items: center;
   margin: 0 0 1.6rem;
-  padding: 1.6rem;
+  padding: 1.8rem;
   border-radius: 0.6rem;
   color: #cbd5e1;
   background:
@@ -59,73 +61,128 @@
     linear-gradient(135deg, #0a0f1d 0%, #0c1424 55%, #0b1a24 100%);
 }
 
-.md-typeset .hub-hero__mark {
-  grid-row: span 2;
-  width: 4rem;
-  height: 4rem;
+.md-typeset .hub-hero :is(p, ul) {
+  margin: 0;
 }
 
-.md-typeset .hub-hero h1 {
+/* As specific as the margin that the theme gives the items of a list. */
+.md-typeset .hub-hero .hub-hero__have li {
   margin: 0;
-  color: #f8fafc;
+}
+
+.md-typeset .hub-hero__about {
+  align-self: end;
+}
+
+/* Beside the heading and the sentence about the search, which stands below the links
+   on a phone. */
+.md-typeset .hub-hero__have {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.md-typeset .hub-hero__name {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
   font-weight: 700;
 }
 
+.md-typeset .hub-hero__name img {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.md-typeset .hub-hero h1 {
+  margin: 0.6rem 0 0.5rem;
+  color: #f8fafc;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.md-typeset .hub-hero__word {
+  white-space: nowrap;
+}
+
 .md-typeset .hub-hero__lead {
-  max-width: 38rem;
-  margin: 0.4rem 0 0;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   line-height: 1.5;
 }
 
-.md-typeset .hub-hero__actions {
+.md-typeset .hub-hero__have > p {
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+.md-typeset .hub-hero__have ul {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* A link fills its row, 44 pixels high for a finger, and looks like a button, so it
+   needs no line below its words. */
+.md-typeset .hub-hero .hub-hero__have a {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.6rem;
-  grid-column: 1 / -1;
-  margin: 1.2rem 0 0;
-}
-
-.md-typeset .hub-hero .md-button {
-  margin: 0;
-}
-
-/* As specific as the color of outlined buttons in dark mode, which it replaces. */
-.md-typeset .hub-hero .md-button:not(.md-button--primary) {
-  border-color: #94a3b8;
+  align-items: center;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.8rem;
+  border: 0.05rem solid #94a3b8;
+  border-radius: 0.4rem;
   color: #f8fafc;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  background-color: rgb(255 255 255 / 7%);
+  transition:
+    color 125ms,
+    background-color 125ms;
 }
 
-.md-typeset .hub-hero .md-button--primary {
-  border-color: #f8fafc;
-  background-color: #f8fafc;
-  color: #0a0f1d;
+.md-typeset .hub-hero .hub-hero__have a::after {
+  content: "↓";
+  content: "↓" / "";
+  margin-left: auto;
 }
 
-/* In focus after a click too, where the theme would give it its accent color. */
-.md-typeset .hub-hero .md-button:is(:hover, :focus) {
+.md-typeset .hub-hero .hub-hero__have a:is(:hover, :focus-visible) {
   border-color: #5eead4;
-  background-color: #5eead4;
   color: #0a0f1d;
+  background-color: #5eead4;
 }
 
-.md-typeset .hub-hero .md-button:focus-visible {
+.md-typeset .hub-hero .hub-hero__have a:focus-visible {
   outline: 0.1rem solid #5eead4;
   outline-offset: 0.15rem;
 }
 
-/* On a phone the monogram stands above the heading. */
+.md-typeset .hub-hero__search {
+  align-self: start;
+  font-size: 0.7rem;
+}
+
+/* On a phone, what a reader may have stands below the heading, on the first screen. */
 @media screen and (width < 45em) {
   .md-typeset .hub-hero {
     grid-template-columns: 1fr;
-    padding: 1.2rem;
+    padding: 1.1rem;
   }
 
-  .md-typeset .hub-hero__mark {
+  .md-typeset .hub-hero__have {
     grid-row: auto;
-    width: 3.2rem;
-    height: 3.2rem;
-    margin-bottom: 0.8rem;
+    grid-column: auto;
+  }
+
+  .md-typeset .hub-hero h1 {
+    font-size: 1.25rem;
+  }
+
+  .md-typeset .hub-hero__lead {
+    font-size: 0.8rem;
   }
 }
 
@@ -143,14 +200,14 @@
   margin: -0.8rem -0.8rem 0;
 }
 
-/* Until the picture loads, its place has its proportions, 2:1, and the navy of the
+/* Until the picture loads, its place has its proportions, 16:9, and the navy of the
    social previews, which every picture starts from, so that no white box flashes
    in either color scheme. */
 .md-typeset .projects .grid > .card > p:first-child img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 16 / 9;
   background-color: #0a0f1d;
   border-bottom: 0.05rem solid var(--md-default-fg-color--lightest);
 }
@@ -188,16 +245,16 @@
   font-size: 0.7rem;
 }
 
-/* The one card of a group fills the row, where its picture would be blurred at three
-   times its size and push the groups below it off the screen. Where there is room, the
-   picture keeps the width that it has in a row of three, and the rest of the card
-   stands beside it, its facts and buttons at the foot. The picture reaches over every
-   row, of which the third takes the height that is left. */
+/* The one card of a group fills the row, where its picture would push the groups below
+   it off the screen. Where there is room, the picture has half of the row, as in a
+   grid of two, and the rest of the card stands beside it, its facts and buttons at the
+   foot. The picture reaches over every row, of which the third takes the height that
+   is left. */
 @media screen and (width >= 45em) {
   .md-typeset .projects .grid > .card:only-child {
     display: grid;
     grid-template-rows: auto auto 1fr;
-    grid-template-columns: minmax(16rem, 1fr) 2fr;
+    grid-template-columns: 1fr 1fr;
     column-gap: 1.2rem;
   }
 
@@ -222,20 +279,23 @@
   }
 }
 
-/* The sentence below the cards of a group. */
+/* The sentence between the heading of a group and its cards. */
 .md-typeset .projects .note {
-  margin: 0.8rem 0 0;
+  max-width: 45rem;
+  margin: -0.4rem 0 0.8rem;
 }
 
-/* The live facts of a card, above its buttons at the foot of the card, each in a
-   pill of its own: the release and the quality numbers, which
-   docs/javascripts/projects.js writes from the data of the dashboard, and the level
-   of the OpenSSF Best Practices, which the build puts there. */
+/* The live facts of a card, above its buttons at the foot of the card, in small text
+   on a line that wraps: the release and the quality numbers, which
+   docs/javascripts/projects.js writes from the data of the dashboard, and the level of
+   the OpenSSF Best Practices, which the build puts there. They are for the reader who
+   looks closer, so they stand behind the text and the buttons. */
 .md-typeset .projects .grid > .card > .project-facts {
   margin: auto 0 0;
-  padding-top: 0.8rem;
+  padding-top: 0.6rem;
+  color: var(--md-default-fg-color--light);
   font-size: 0.64rem;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .md-typeset .projects .grid > .card > :is(.project-facts, .project-requires) + p:last-child {
@@ -269,19 +329,72 @@
 }
 
 .md-typeset .project-facts .project-facts__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .md-typeset .project-facts .project-facts__list > li {
+  display: inline;
   margin: 0;
-  padding: 0.1em 0.6em;
+}
+
+.md-typeset .project-facts .project-facts__list > li + li::before {
+  content: " · ";
+  content: " · " / "";
+}
+
+/* How the projects belong together, in docs/index.md: for each pair or set of things
+   that a project connects, their names in a row with an arrow before each but the
+   first, that of the project in the color of links, and below them what comes of it.
+   The words below say it all, so a screen reader leaves the arrows out. */
+.md-typeset ul.hub-map:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0.8rem;
+  margin: 1em 0;
+  padding: 0;
+  list-style: none;
+}
+
+.md-typeset ul.hub-map:not([hidden]) > li {
+  margin: 0;
+  padding: 0.8rem;
+  border: 0.05rem solid var(--md-default-fg-color--lightest);
+  border-radius: 0.1rem;
+}
+
+.md-typeset .hub-map > li > p {
+  margin: 0;
+}
+
+.md-typeset .hub-map > li > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.md-typeset .hub-map > li > p:first-child > span {
+  white-space: nowrap;
+}
+
+.md-typeset .hub-map > li > p:first-child > span + span::before {
+  content: "→";
+  content: "→" / "";
+  margin-right: 0.5rem;
+}
+
+.md-typeset .hub-map strong {
+  padding: 0.1em 0.7em;
   border: 0.05rem solid var(--md-default-fg-color--lighter);
   border-radius: 1em;
+}
+
+.md-typeset .hub-map a strong {
+  border-color: currentcolor;
 }
 
 /* What's new: the latest release of every project, with its day after a dot that a
@@ -293,6 +406,17 @@
 
 .md-typeset .project-news__headline {
   display: block;
+}
+
+@media screen and (width >= 60em) {
+  .md-typeset .project-news__list {
+    columns: 2;
+    column-gap: 2rem;
+  }
+
+  .md-typeset .project-news__list > li {
+    break-inside: avoid;
+  }
 }
 
 /* The Releases page: the links to the heading of every project in a row that

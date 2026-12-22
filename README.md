@@ -15,7 +15,7 @@
 <a href="https://dennis-otto.github.io/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/website-dark.png">
-    <img src="docs/images/website-light.png" alt="The home page of dennis-otto.github.io: a navy hero with the DO monogram, the name Dennis Otto, three sentences about the projects, the last that the search at the top finds the pages of all of them, and the buttons See the projects and Sponsor, and below it the first group of projects, For the smart home and the document archive, with the cards of HomeDarts for Autodarts, Player Switch for Autodarts and Paperless Sync, each with a picture of the project; the card of Paperless Unified Search comes below them, outside the picture.">
+    <img src="docs/images/website-light.png" alt="The home page of dennis-otto.github.io: a navy hero with the DO monogram and the name Dennis Otto, the heading Open-source apps for Home Assistant, Nextcloud, Paperless-ngx and xTool with a sentence about the projects, and beside it the question What do you have? with a link to the projects for each answer: An Autodarts board, Paperless-ngx and Nextcloud, An xTool X1, O1 or C1, and Repositories on GitHub. Below it the first group of projects, Play darts with an Autodarts board, with the pictures of the cards of HomeDarts for Autodarts, a scoreboard beside a dartboard, and of Player Switch for Autodarts, a tile for each player.">
   </picture>
 </a>
 
@@ -52,7 +52,8 @@ How they belong together: the tools for maintainers make and look after every re
 
 ## What the website does
 
-- **It finds the pages of every project.** The search box at the top searches the website of each project too: *Cricket* finds the games of HomeDarts for Autodarts, and *archive account* the guide of Paperless Sync.
+- **It finds the pages of every project.** The search box at the top searches the website of each project too: *Cricket* finds the games of HomeDarts for Autodarts, *archive account* the guide of Paperless Sync, and *dashboard* the state of every repository.
+- **It asks what you have.** An Autodarts board, Paperless-ngx with Nextcloud, an xTool machine or repositories on GitHub: each answer leads to the projects for it, with a picture of each product.
 - **It stays current on its own.** Each card shows the latest release of its project, what it works with and the numbers of its quality, and the [Releases page](https://dennis-otto.github.io/releases.html) the notes of the latest releases, with a feed for a feed reader.
 - **It shows how to check a release yourself.** The [Trust page](https://dennis-otto.github.io/trust.html) has the guarantees that every project gives and the commands that verify them.
 - **It respects your privacy.** It sets no cookie and tracks nobody, and reading a page asks no other server, as the [security page](https://dennis-otto.github.io/security.html) describes.
@@ -75,7 +76,7 @@ python3 -I .github/mkdocs_project.py --write
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/one-list-of-the-projects.dark.svg">
-  <img src="docs/images/diagrams/one-list-of-the-projects.svg" alt="One list of the projects: projects.toml lists every project once. While MkDocs builds the website, the hooks of the website turn it into the groups and cards of the English and the German home page, the structured data of the home page, the 404 page of the whole address, and robots.txt, security.txt and llms.txt. With --write they turn it into the tables of README.md in English and README.de.md in German, and scripts/check.sh checks with --check that both are current. With --pictures they list the pictures of the cards, which scripts/project-pictures.sh makes from the social preview of each repository.">
+  <img src="docs/images/diagrams/one-list-of-the-projects.svg" alt="One list of the projects: projects.toml lists every project once. While MkDocs builds the website, the hooks of the website turn it into the groups and cards of the English and the German home page, the structured data of the home page, the 404 page of the whole address, and robots.txt, security.txt and llms.txt. With --write they turn it into the tables of README.md in English and README.de.md in German, and scripts/check.sh checks with --check that both are current. With --drawings they write the page of the picture of every card, which scripts/project-pictures.sh draws with a screenshot of its repository.">
 </picture>
 
 Bots look after the rest. Every Monday the catalog bot compares the list with GitHub and the websites of the projects, and every day it watches what the published website depends on; the screenshot bot renews the pictures of the cards and of this README.

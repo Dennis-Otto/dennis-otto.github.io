@@ -5,7 +5,7 @@ config:
 ---
 flowchart TB
     accTitle: One list of the projects
-    accDescr: projects.toml lists every project once. While MkDocs builds the website, the hooks of the website turn it into the groups and cards of the English and the German home page, the structured data of the home page, the 404 page of the whole address, and robots.txt, security.txt and llms.txt. With --write they turn it into the tables of README.md in English and README.de.md in German, and scripts/check.sh checks with --check that both are current. With --pictures they list the pictures of the cards, which scripts/project-pictures.sh makes from the social preview of each repository.
+    accDescr: projects.toml lists every project once. While MkDocs builds the website, the hooks of the website turn it into the groups and cards of the English and the German home page, the structured data of the home page, the 404 page of the whole address, and robots.txt, security.txt and llms.txt. With --write they turn it into the tables of README.md in English and README.de.md in German, and scripts/check.sh checks with --check that both are current. With --drawings they write the page of the picture of every card, which scripts/project-pictures.sh draws with a screenshot of its repository.
 
     catalog[("projects.toml")]
     hooks[".github/mkdocs_project.py"]
@@ -17,15 +17,15 @@ flowchart TB
     table["The tables of README.md<br>and README.de.md"]
     check(["scripts/check.sh"])
     pictures(["scripts/project-pictures.sh"])
-    previews[".github/social-preview.png<br>of every repository"]
-    images["docs/images/projects/<br>a WebP of 640×320 per card"]
+    previews["A screenshot<br>of every repository"]
+    images["docs/images/projects/<br>a WebP of 1120×630 per card"]
 
     catalog --> hooks
     hooks --> build
     build --> cards & data & notfound & root
     hooks -- "--write" --> table
     check -. "--check" .-> table
-    hooks -- "--pictures" --> pictures
+    hooks -- "--drawings" --> pictures
     previews --> pictures
     pictures --> images
     images --> cards
