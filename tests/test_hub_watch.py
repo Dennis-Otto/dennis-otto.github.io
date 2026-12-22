@@ -290,6 +290,20 @@ def test_a_field_that_the_data_lacks_is_named_with_its_entries() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ("names", "text"),
+    [
+        (["a"], "`a`"),
+        (["a", "b"], "`a` and `b`"),
+        (["a", "b", "c", "d", "e"], "`a`, `b`, `c`, `d` and `e`"),
+        (["a", "b", "c", "d", "e", "f"], "`a`, `b`, `c`, `d`, `e` and 1 more"),
+        (["a", "b", "c", "d", "e", "f", "g"], "`a`, `b`, `c`, `d`, `e` and 2 more"),
+    ],
+)
+def test_a_finding_names_five_entries_at_most(names: list[str], text: str) -> None:
+    assert hub.watch.few(names) == text
+
+
 def test_a_value_of_another_kind_is_named_with_its_entries() -> None:
     def change(data: dict[str, Any]) -> None:
         data["repos"][0]["scorecard"] = "7.8"
@@ -437,6 +451,10 @@ def test_a_repository_that_the_data_lacks_keeps_the_facts_of_the_build() -> None
         (b"<html></html>", "is no JSON (Expecting value: line 1 column 1 (char 0))"),
         (b'{"schema": 1, "repos": []}', "holds no list of repositories in `repos`"),
         (b"[]", "holds no list of repositories in `repos`"),
+        (
+            b'{"schema": 1, "repos": {"Dennis-Otto/tool": {}}}',
+            "holds no list of repositories in `repos`",
+        ),
     ],
 )
 def test_data_of_the_dashboard_that_cant_be_read_keeps_the_facts_of_the_build(
@@ -486,7 +504,7 @@ def test_a_history_that_cant_be_read_leaves_the_cards_nothing_to_fall_back_on(
 def test_the_history_needs_every_day_with_its_fields_and_the_latest_health() -> None:
     days = [
         {"repos": {}},
-        {"date": "2026-10-23", "repos": []},
+        {"date": "2026-10-26", "repos": []},
         {"date": "2026-10-25", "repos": {"Dennis-Otto/tool": {"coverage": 100}}},
         {"date": "2026-10-24", "repos": {"Dennis-Otto/tool": {"coverage": "all"}}},
     ]
@@ -496,9 +514,9 @@ def test_the_history_needs_every_day_with_its_fields_and_the_latest_health() -> 
         "website leaves its fact off the page. The dashboard of the blueprint took "
         f"the field away or renamed it: {SHAPE_FIX}",
         f"`repos` in {HISTORY_URL} isn't an object with the health of every "
-        "repository by its name in these days: `2026-10-23`, so the website leaves "
+        "repository by its name in these days: `2026-10-26`, so the website leaves "
         f"its fact off the page. {KIND_FIX}",
-        # The script reads the latest day alone.
+        # The script reads the latest day that has the health of the repositories alone.
         *(
             f"`{name}` is missing in {HISTORY_URL} from the health on 2026-10-25 of "
             "these repositories: `Dennis-Otto/tool`, so the website leaves its fact "
@@ -786,6 +804,26 @@ def test_an_old_address_that_is_missing_astray_or_leads_nowhere_is_named() -> No
         "each page back there, such as with a page that leads to its new place, or "
         "remove its line from `former/ha-autodarts.txt` once it is gone for good.",
     ]
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [('rel="canonical" href="', 'rel="canonical" href="x'), ("0; url=", "5; url=")],
+)
+def test_an_old_address_needs_its_canonical_address_and_its_refresh(
+    before: str, after: str
+) -> None:
+    files = live_files()
+    url = f"{SITE}ha-autodarts/games.html"
+    page = files[url].decode()
+    assert page.count(before) == 1
+    files[url] = page.replace(before, after).encode()
+
+    (finding,) = watched(files)
+    assert finding.startswith(
+        f"Old addresses of {SITE}ha-autodarts/ that don't lead to the same page in "
+        f"{SITE}homedarts-for-autodarts/: `games.html`."
+    )
 
 
 def test_a_new_page_that_answers_oddly_is_no_finding_but_a_question() -> None:

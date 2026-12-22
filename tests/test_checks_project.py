@@ -204,12 +204,12 @@ def test_the_tools_leave_the_code_of_the_blueprint_to_the_blueprint() -> None:
             ), name
 
 
-def test_the_explanation_leads_to_its_section_of_the_readme() -> None:
+def test_the_explanation_leads_to_its_section_of_the_manual() -> None:
     docs = explanation()["docs"]
     page, anchor = docs.split("#")
     titles = re.findall(r"^#+ (.+)$", (ROOT / page).read_text(encoding="utf-8"), re.M)
 
-    assert page == "README.md"
+    assert page == "DEVELOPMENT.md"
     assert anchor in {title.lower().replace(" ", "-") for title in titles}
 
 
@@ -280,7 +280,7 @@ def test_the_coach_explains_the_step_in_the_words_of_this_project() -> None:
 
     assert "*The projects of projects.toml in the READMEs*" in shown
     assert "python3 -I .github/mkdocs_project.py --write" in shown
-    assert "README.md#the-checks-of-this-website" in shown
+    assert "DEVELOPMENT.md#the-checks-of-this-website" in shown
 
 
 def test_the_check_of_the_built_website_has_two_parts() -> None:
@@ -290,7 +290,7 @@ def test_the_check_of_the_built_website_has_two_parts() -> None:
     ]
 
 
-def test_the_browser_tests_have_eight_scenarios() -> None:
+def test_the_browser_tests_have_nine_scenarios() -> None:
     assert scenarios() == [
         "The search finds a project website",
         "The old addresses lead to the new folder",
@@ -300,6 +300,7 @@ def test_the_browser_tests_have_eight_scenarios() -> None:
         "The language switch leads to the German home page",
         "The path names the website first and no page twice",
         "Reading a page asks no other server",
+        "The browser keeps only what the security page names",
     ]
 
 
@@ -318,7 +319,7 @@ def test_the_explanation_of_docs_checks_the_website_as_the_check_does() -> None:
     titles = re.findall(r"^#+ (.+)$", (ROOT / page).read_text(encoding="utf-8"), re.M)
 
     assert docs()["commands"][-1] == "bash scripts/check-site.sh site"
-    assert page == "README.md"
+    assert page == "DEVELOPMENT.md"
     assert anchor in {title.lower().replace(" ", "-") for title in titles}
 
 
@@ -357,4 +358,4 @@ def test_the_coach_explains_the_check_docs_in_the_words_of_this_project() -> Non
 
     assert "*The hub in a browser*" in shown
     assert "bash scripts/check-site.sh site" in shown
-    assert "README.md#the-hub-in-a-browser" in shown
+    assert "DEVELOPMENT.md#the-hub-in-a-browser" in shown

@@ -261,8 +261,10 @@ def test_the_fix_of_a_website_in_another_folder_follows_its_repository(
     [
         # Two websites answer: only a person knows which the project means.
         (one_language(), [f"{SITE}tool/", f"{SITE}new/"], f"{SITE}new/"),
-        # The website that the repository names doesn't answer.
+        # The website that the repository names doesn't answer, also when that of the
+        # catalog is gone.
         (one_language(), [f"{SITE}tool/"], f"{SITE}new/"),
+        (one_language(), [], f"{SITE}new/"),
         # A page in a folder is no website.
         (one_language(), [f"{SITE}new/guide/"], f"{SITE}new/guide/"),
         # The website of the catalog is elsewhere: more than its folder differs.
@@ -321,6 +323,27 @@ def test_a_repository_that_needs_a_person_keeps_every_difference_of_its_project(
     assert not body.exists()
     out = capsys.readouterr().out
     assert f"`tool`: the German website {SITE}tool/de/ is gone." in out
+    assert hub.bot.FIXED not in out
+
+
+def test_the_comparison_without_the_fix_changes_no_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    before = small_repository(tmp_path, one_language())
+    first, german = f"{SITE}tool/", f"{SITE}tool/de/"
+    monkeypatch.setattr(
+        hub.web, "status", Websites(dict.fromkeys([first, german], 200))
+    )
+    path = lists(tmp_path, listed_repo("tool", first))
+    files = sorted(tmp_path.rglob("*"))
+
+    # A difference that --fix would edit stays one of the issue alone.
+    assert hooks.main(["--network", str(path)], tmp_path) == hub.catalog.DIFFERS
+
+    assert (tmp_path / "projects.toml").read_text(encoding="utf-8") == before
+    assert sorted(tmp_path.rglob("*")) == files
+    out = capsys.readouterr().out
+    assert f"it has a German website at {german} now" in out
     assert hub.bot.FIXED not in out
 
 
@@ -648,6 +671,17 @@ def test_the_catalog_of_the_repository_needs_no_edit_today(
     assert "projects.toml is current" in capsys.readouterr().out
 
 
+def test_the_fix_writes_the_data_of_the_404_script_as_the_repository_holds_it() -> None:
+    # So that the pull request of the bot changes only what its edit asks for.
+    text = (ROOT / "projects.toml").read_text(encoding="utf-8")
+
+    files = hub.fix.healed_files(ROOT, hub.reader.load(ROOT), text, [])
+
+    assert files[hub.fix.NOT_FOUND_FIXTURE] == (
+        ROOT / hub.fix.NOT_FOUND_FIXTURE
+    ).read_text(encoding="utf-8")
+
+
 def test_the_bot_waits_out_a_short_outage_and_asks_every_other_address_once(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -771,13 +805,17 @@ def test_the_pull_request_of_the_bot_comes_from_a_job_with_the_release_app() -> 
     ]
     # It checks out its script alone, from the commit of main that the run compared,
     # and runs nothing of the job that made the edits.
-    assert (
-        "        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n"
-        "        with:\n"
-        "          persist-credentials: false\n"
-        "          sparse-checkout: scripts/catalog-pull-request.sh\n"
-        "          sparse-checkout-cone-mode: false\n"
-    ) in job
+    # The commit of the action is no matter of this test: Renovate moves it in the
+    # workflow alone.
+    assert re.search(
+        r"^        uses: actions/checkout@[0-9a-f]{40} # v\S+\n"
+        r"        with:\n"
+        r"          persist-credentials: false\n"
+        r"          sparse-checkout: scripts/catalog-pull-request\.sh\n"
+        r"          sparse-checkout-cone-mode: false\n",
+        job,
+        re.MULTILINE,
+    )
     assert job.count("actions/checkout@") == 1
     assert "        run: bash scripts/catalog-pull-request.sh\n" in job
     assert "mkdocs_project.py" not in job
@@ -1066,12 +1104,19 @@ def test_the_fix_gives_a_drawn_picture_the_light_of_its_social_preview(
             'drawing.accent = "#4ade80" # The green.\n',
             listed_repo("tool", f"{SITE}tool/"),
         ),
-        # A repository that is archived: a person removes the project, or not.
+        # A repository that is archived, private or gone: a person removes the
+        # project, or not.
         (
             PREVIEW_PAGE,
             GREEN_LINE,
             listed_repo("tool", f"{SITE}tool/", archived=True),
         ),
+        (
+            PREVIEW_PAGE,
+            GREEN_LINE,
+            listed_repo("tool", f"{SITE}tool/", private=True),
+        ),
+        (PREVIEW_PAGE, GREEN_LINE, listed_repo("other")),
     ],
 )
 def test_a_light_that_only_a_person_can_set_stays_in_the_issue(
@@ -1130,6 +1175,53 @@ def test_the_fix_gives_one_project_its_german_website_and_its_light(
         f"{REDRAWN}"
     )
     assert capsys.readouterr().out.count(hub.bot.FIXED) == 2
+
+
+def test_the_fix_leaves_a_light_that_the_social_preview_has_beside_its_accent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The color of the text of the preview, which the bot finds no difference in: the
+    # edit of the address beside it changes the light no more than the issue asks.
+    light = "#f8fafc"
+    assert light.encode() in PREVIEW_PAGE
+    project = green()
+    project["drawing"]["accent"] = light
+    before = small_repository(tmp_path, project)
+    first, german = f"{SITE}tool/", f"{SITE}tool/de/"
+
+    code, body = run_fix(
+        tmp_path,
+        monkeypatch,
+        [first, german],
+        listed_repo("tool", first),
+        files=tool_files(PREVIEW_PAGE),
+    )
+
+    assert code == hub.catalog.DIFFERS
+    assert (tmp_path / "projects.toml").read_text(encoding="utf-8") == before.replace(
+        f'docs = "{first}"\n', f'docs.en = "{first}"\ndocs.de = "{german}"\n'
+    )
+    assert "glow" not in body.read_text(encoding="utf-8")
+
+
+def test_the_fix_sets_the_light_of_a_project_after_one_that_needs_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = small_repository(tmp_path, one_language("plain"), green())
+    items = [listed_repo(slug, f"{SITE}{slug}/") for slug in ("plain", "tool")]
+
+    code, _ = run_fix(
+        tmp_path,
+        monkeypatch,
+        [f"{SITE}plain/", f"{SITE}tool/"],
+        *items,
+        files=tool_files(PREVIEW_PAGE),
+    )
+
+    assert code == hub.catalog.DIFFERS
+    assert (tmp_path / "projects.toml").read_text(encoding="utf-8") == before.replace(
+        GREEN_LINE, BLUE_LINE
+    )
 
 
 def light() -> hub.fix.Accent:

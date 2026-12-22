@@ -9,7 +9,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 import pytest
@@ -577,6 +577,73 @@ def test_each_readme_leads_to_the_other_language_below_its_title(
     assert (ROOT / other).is_file()
 
 
+def outline(name: str) -> list[tuple[str, object]]:
+    """What a README holds in every language alike, in its order: the level of each
+    heading, each block of commands, each item of a list, the name of each picture
+    without its language, and the file or the address of each link of its text to this
+    repository. The table of the projects and the links between the two are not in
+    it."""
+    text = (ROOT / name).read_text(encoding="utf-8")
+    text = re.sub(
+        f"{hub.render.TABLE_START}.*?{hub.render.TABLE_END}", "", text, flags=re.DOTALL
+    )
+    found: list[tuple[str, object]] = []
+    for match in re.finditer(
+        r"^```\w*\n(?P<commands>.*?)^```$"
+        r"|^(?P<heading>#+) "
+        r"|^(?P<item>- )"
+        r'|(?:src|srcset)="(?P<picture>[^"]+)"'
+        r"|\]\((?P<link>(?!https?:)[^)]+)\)",
+        text,
+        re.MULTILINE | re.DOTALL,
+    ):
+        kind = str(match.lastgroup)
+        value = match[kind]
+        if kind == "heading":
+            value = str(len(value))
+        elif kind == "picture":
+            value = re.sub(r"\.de(?=\.)|\.\w+$", "", value)
+        if value not in ("README.md", "README.de.md"):
+            found.append((kind, value))
+    return found
+
+
+def test_both_readmes_have_the_same_parts_in_the_same_order() -> None:
+    english, german = outline("README.md"), outline("README.de.md")
+
+    assert english == german
+    # Every kind is there, so that the comparison compares something.
+    assert {kind for kind, _ in english} == {
+        "heading",
+        "commands",
+        "item",
+        "picture",
+        "link",
+    }
+
+
+@pytest.mark.parametrize("name", ["README.md", "README.de.md", "DEVELOPMENT.md"])
+def test_every_heading_that_a_page_of_the_repository_links_is_there(name: str) -> None:
+    # The Links workflow checks the anchors of the Markdown once a change is on main;
+    # a heading that moves between the READMEs and the manual breaks here first.
+    def anchors(page: str) -> set[str]:
+        text = (ROOT / page).read_text(encoding="utf-8")
+        return {
+            re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+            for title in re.findall(r"^#+ (.+)$", text, re.MULTILINE)
+        }
+
+    pages = ("README.md", "README.de.md", "DEVELOPMENT.md", "CONTRIBUTING.md")
+    known = {page: anchors(page) for page in pages}
+    links = re.findall(
+        r"\]\(((?:[A-Z]\S*\.md)?)#([^)]+)\)", (ROOT / name).read_text(encoding="utf-8")
+    )
+
+    assert links
+    for page, anchor in links:
+        assert anchor in known[page or name], f"{page or name}#{anchor}"
+
+
 @pytest.mark.parametrize("language", ["en", "de"])
 def test_the_table_holds_every_address_of_the_catalog_for_the_link_check(
     language: str,
@@ -750,8 +817,8 @@ def test_the_readme_shows_the_website_in_the_colors_of_the_reader() -> None:
         assert picture[12:16] == b"IHDR"
         size = (int.from_bytes(picture[16:20]), int.from_bytes(picture[20:24]))
         assert size == (1280, 800), scheme
-    # The pictures of the website are the README's alone, those of a phone and of
-    # the Trust page too: the website leaves them out.
+    # The pictures of the website are those of the READMEs and of the manual alone:
+    # the website leaves them out.
     text = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
     block = re.search(r"^exclude_docs: \|\n((?:  .+\n)+)", text, re.M)
     assert block is not None
@@ -772,9 +839,11 @@ def test_the_readme_picture_names_the_first_group_and_its_projects() -> None:
     assert first.heading["en"] in alt[1]
     for project in catalog.members(first):
         assert project.name["en"] in alt[1], project.slug
-    # The picture of a phone shows the hero and the heading of the first group.
+    # The picture of a phone in the manual shows the hero and the heading of the first
+    # group.
     phone = re.search(
-        r'<img src="docs/images/website-phone-light\.webp" alt="([^"]+)"', readme
+        r'<img src="docs/images/website-phone-light\.webp" alt="([^"]+)"',
+        (ROOT / "DEVELOPMENT.md").read_text(encoding="utf-8"),
     )
     assert phone is not None
     assert first.heading["en"] in phone[1]
@@ -815,6 +884,28 @@ def test_the_screenshots_renew_the_card_pictures_before_they_show_them() -> None
     renew = lines.index("bash scripts/project-pictures.sh")
     build = next(i for i, line in enumerate(lines) if '"$mkdocs" build' in line)
     assert renew < build
+
+
+def test_no_picture_of_a_diagram_breaks_a_word_in_two() -> None:
+    # Mermaid wraps a label at 200 pixels and breaks a word that is longer than that,
+    # such as Repository-Da·shboard on the German home page. A source with such a word
+    # begins with wrappingWidth: 400 in its config, as the others do.
+    broken = []
+    for source in sorted((ROOT / "docs/diagrams").glob("*.mmd")):
+        labels = re.findall(r'"([^"]+)"', source.read_text(encoding="utf-8"))
+        words = {
+            word.strip("`*,.:;…")
+            for label in labels
+            for word in re.sub(r"<br>", " ", label).split()
+        }
+        name = f"{source.stem}.svg"
+        picture = (ROOT / "docs/images/diagrams" / name).read_text(encoding="utf-8")
+        # Without its description, which holds the words whole.
+        shown = unescape(re.sub(r"<desc.*?</desc>", "", picture, flags=re.DOTALL))
+        assert words, name
+        broken += [f"{name}: {word}" for word in sorted(words) if word not in shown]
+
+    assert broken == []
 
 
 def commit_all(root: Path, message: str) -> None:
@@ -958,9 +1049,28 @@ def test_a_number_of_websites_is_found_in_a_text(text: str, counted: bool) -> No
     assert bool(COUNTED.search(text)) is counted
 
 
+def test_every_list_inside_another_is_indented_as_the_website_needs_it() -> None:
+    # Markdown for Python, which builds the pages, takes a list inside another only
+    # with four spaces before it, while GitHub takes fewer: with two or three, the
+    # items stand beside those of the outer list and move its numbers on.
+    found = []
+    for path in sorted((ROOT / "docs").rglob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        # Without the front matter, which is YAML.
+        body = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.DOTALL)
+        found += [
+            f"{path.relative_to(ROOT).as_posix()}: {line}"
+            for line in re.findall(r"^ {1,3}(?:[-*+]|\d+\.) .*$", body, re.MULTILINE)
+        ]
+
+    assert found == []
+
+
 def test_no_text_names_a_number_of_websites() -> None:
     paths = [
         ROOT / "README.md",
+        ROOT / "README.de.md",
+        ROOT / "DEVELOPMENT.md",
         ROOT / "mkdocs.yml",
         ROOT / "projects.toml",
         *sorted((ROOT / "docs").rglob("*.md")),
@@ -986,6 +1096,16 @@ def test_the_issue_chooser_links_the_issues_of_every_project() -> None:
         if project.repo is not None:
             url = f"https://github.com/{project.repo}/issues/new/choose"
             assert f"    url: {url}\n" in text, project.slug
+
+
+def test_the_notes_of_the_issue_assistant_name_every_project() -> None:
+    # It sends an issue about a project to the repository of that project, which it
+    # knows from this list alone.
+    text = (ROOT / ".github/issue-assistant/project.md").read_text(encoding="utf-8")
+
+    for project in hub.reader.load(ROOT).projects:
+        if project.repo is not None:
+            assert f"\n- {project.repo}: " in text, project.slug
 
 
 def test_the_root_of_the_address_has_the_icons_that_browsers_ask_for() -> None:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Renews the pictures of the cards and takes those of the website that README.md,
-# README.de.md and the About pages show. First, scripts/project-pictures.sh makes
+# Renews the pictures of the cards and takes those of the website that the
+# READMEs, DEVELOPMENT.md and the About pages show. First, scripts/project-pictures.sh makes
 # the picture of every card anew from the social preview of its repository on main,
 # so that a card follows the preview of its project. Then scripts/screenshots.py takes, in the light and in
 # the dark colors, each as a reader first sees it:
@@ -8,15 +8,15 @@
 #   website-dark.png, at the top of README.md, and the German one,
 #   docs/images/website-*.de.webp, at the top of README.de.md;
 # - the home page on a phone, 375×812, docs/images/website-phone-*.webp, and the
-#   Trust page, docs/images/website-trust-*.webp, which README.md shows as well;
+#   Trust page, docs/images/website-trust-*.webp, which DEVELOPMENT.md shows;
 # - the search of every project, docs/images/search-*.webp: an animation of a reader
 #   who types token into the search box of the home page, whose results come from
 #   the websites of several projects, and chooses the first of them, with its last
 #   frame as a still, search-still-*.webp, for a reader who prefers reduced motion.
 #   search-*.de.webp are the same of the German home page, which the website shows
-#   on the German About page in place of the English ones. README.md and the About
+#   on the German About page in place of the English ones. The READMEs and the About
 #   pages show them.
-# README.md and the pages show the picture of the reader's color scheme. The
+# Each of these files shows the picture of the reader's color scheme. The
 # screenshot bot runs this script every week, after every release, on demand and
 # after a change of main that touches a file of .github/screenshots-paths.txt, and
 # its pull request from bot/screenshots brings every picture whose pixels changed.

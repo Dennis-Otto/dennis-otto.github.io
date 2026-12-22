@@ -738,6 +738,35 @@ def test_every_card_has_its_picture_in_the_website(tmp_path: Path) -> None:
     ]
 
 
+def test_every_picture_that_a_home_page_lacks_is_named(tmp_path: Path) -> None:
+    site = hub_site(tmp_path)
+    page = site / "index.html"
+    text = page.read_text(encoding="utf-8")
+    slugs = ("paperless-sync", "promptline")
+    for slug in slugs:
+        text = text.replace(f'"images/projects/{slug}.webp"', '"assets/logo.svg"')
+    write(page, text)
+
+    assert [
+        message.partition(", the picture of")[0] for _, message in findings(site)
+    ] == [f"shows no images/projects/{slug}.webp" for slug in slugs]
+
+
+def test_a_page_that_is_missing_hides_no_finding_of_the_others(tmp_path: Path) -> None:
+    site = hub_site(tmp_path)
+    (site / "index.html").unlink()
+    page = site / "de/releases.html"
+    text = page.read_text(encoding="utf-8")
+    write(page, text.replace(hub.releases.feed_link("de"), ""))
+
+    found = [(path, message.partition(",")[0]) for path, message in findings(site)]
+    assert found == [
+        ("llms.txt", "links 1 page(s) of this website that it lacks"),
+        ("index.html", "is missing"),
+        ("de/releases.html", f"names no feed {hub.releases.FEED_ADDRESS} in its head"),
+    ]
+
+
 def structured_data(site: Path, head: str) -> None:
     """The home page of the website in site with head in place of the structured
     data that the hooks put into its head."""
@@ -989,12 +1018,11 @@ def test_every_home_page_and_releases_page_names_the_feed_in_its_head(
     "link",
     [
         # A link to another feed, or to the feed as something else, is none.
-        '<link rel="alternate" type="application/atom+xml" href="/feed.atom">',
-        '<link rel="alternate" type="text/html" '
-        'href="/repo-blueprint/dashboard/releases.atom">',
+        f'<link rel="alternate" type="application/atom+xml" href="{SITE}feed.atom">',
+        f'<link rel="alternate" type="text/html" href="{hub.releases.FEED_ADDRESS}">',
         # Nor is a feed that the page names as no alternate.
         '<link rel="preload" type="application/atom+xml" '
-        'href="/repo-blueprint/dashboard/releases.atom">',
+        f'href="{hub.releases.FEED_ADDRESS}">',
     ],
 )
 def test_only_the_feed_of_every_release_counts_as_the_feed(

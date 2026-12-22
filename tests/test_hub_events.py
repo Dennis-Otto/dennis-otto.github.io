@@ -174,6 +174,20 @@ def test_a_language_of_the_website_needs_the_texts_of_the_catalog(
     ]
 
 
+def test_on_config_warns_about_a_language_that_the_catalog_lacks(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    website(tmp_path)
+    french = language("fr", nav_translations={"Home": "Accueil"})
+
+    hooks.on_config(config(tmp_path, language("en"), french, nav=[NAV[0]]))
+
+    assert caplog.messages[0] == (
+        "The website is built in fr, but projects.toml has no texts in it: add fr to "
+        "its languages, and a text in it to every project."
+    )
+
+
 def test_the_languages_of_the_website_are_those_built_the_default_first() -> None:
     french = language("fr", build=False)
     settings = config(Path(), GERMAN, french, language("en"))
