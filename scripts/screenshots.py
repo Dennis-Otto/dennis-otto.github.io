@@ -1,4 +1,4 @@
-"""The pictures of the website for README.md, README.de.md and the About pages,
+"""The pictures of the website for the READMEs, DEVELOPMENT.md and the About pages,
 taken in the headless Chromium of Playwright's image. scripts/screenshots.sh runs it
 in that image, with the website that it built, served on the loopback of the
 container without a network:
@@ -69,11 +69,11 @@ class Shot:
     query: str = ""
 
 
-# Every picture. README.md shows the home page on a desktop and on a phone, the
-# Trust page and the search, which the About pages show as well: the German one that
-# of the German home page, whose name ends in .de as MkDocs wants it, so that the
-# website serves it in place of the English one on the German pages. README.de.md
-# shows the German home page on a desktop, by the same name with .de.
+# Every picture. README.md shows the home page on a desktop and the search, which the
+# About pages show as well, and DEVELOPMENT.md the home page on a phone and the Trust
+# page. README.de.md shows the German home page and its search, and the German About
+# page that search too: their names end in .de as MkDocs wants it, so that the website
+# serves the German search in place of the English one on the German pages.
 SHOTS = (
     Shot("website-{scheme}", "/"),
     Shot("website-phone-{scheme}", "/", width=375, height=812, phone=True),

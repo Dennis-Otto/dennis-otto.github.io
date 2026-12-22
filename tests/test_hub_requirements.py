@@ -240,6 +240,17 @@ def test_a_project_may_read_what_it_works_with_from_a_file_of_its_repository() -
             ],
         ),
         (
+            # Every field is read, also after one with a problem.
+            source(
+                field={"Min": "version", "max": 7}, text={"en": "{max}", "de": "{max}"}
+            ),
+            [
+                "tool: requires.field.Min must be named with a name of lowercase "
+                "letters, digits and underscores, such as min, not 'Min'.",
+                "tool: requires.field.max must be a text on one line.",
+            ],
+        ),
+        (
             source(text={"en": "Home Assistant", "de": "Home Assistant {} {}"}),
             [
                 "tool: requires.text.en must hold {} once, where the value goes, not "

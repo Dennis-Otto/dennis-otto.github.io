@@ -1,3 +1,8 @@
+---
+config:
+  flowchart:
+    wrappingWidth: 400
+---
 flowchart TB
     accTitle: One search for every website
     accDescr: Every day, and with every change of main, the Docs workflow builds this website. After the build, the hooks download the search index of each project website at dennis-otto.github.io and turn its entries into excerpts in the folder of the project under its short name. The name of each page gives its entries a rank and a boost, in every language: first the entry of every page, then the sections of the pages that a reader looks for first, such as the installation, the guide and the FAQ, then those of the other pages, and last those of the pages for maintainers, such as the changelog; a decision record keeps its page alone. The projects add 120 KB packed at most: the sections of the pages for maintainers give up their last entries first, the entries of the pages last, before the hooks add them to the search index of this website. A project website that can't be reached is left out until the next build, which still passes. A visitor's search then finds the pages of every project, those that a reader looks for first on top, and opens them on the project's website.
@@ -5,7 +10,7 @@ flowchart TB
     daily(["Every day at 04:41 UTC<br>the Catalog workflow"])
     push(["A change of main"])
     build["The Docs workflow<br>mkdocs build --strict"]
-    indexes["The search index of every project website<br>/homedarts-for-autodarts/search/search_index.json …"]
+    indexes["The search index of every project website,<br>search_index.json in the folder of each"]
     hooks[".github/mkdocs_project.py<br>folder · short name · excerpts"]
     subgraph ranks ["Kept first to last, by the name of the page, in every language"]
         r1["1 · the entry of every page"]

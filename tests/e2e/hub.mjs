@@ -26,10 +26,14 @@
 //   path           The home page shows no path above its hero, in English and German,
 //                  and the path of the other pages starts with the name of the
 //                  website and leads to no page twice: overrides/partials/path.html.
-//   no other server  Reading a page, in English and German, asks no server but the
-//                  address, as docs/security.md promises: the hooks of the blueprint
-//                  write the link to the repository in the header at the build, so
-//                  the script of Material doesn't ask api.github.com for its numbers.
+//   no other server  Reading a page, every one of the sitemap and the 404 page, asks
+//                  no server but the address, as docs/security.md promises: the
+//                  hooks of the blueprint write the link to the repository in the
+//                  header at the build, so the script of Material doesn't ask
+//                  api.github.com for its numbers.
+//   storage        A reader who picks the colors, a tab of commands on the Trust page
+//                  and a word to search leaves in the browser only the entries that
+//                  docs/security.md names, and neither a cookie nor a service worker.
 //
 // The folder answers every request to the address of the website as GitHub Pages
 // does: with a file of it, or with its 404.html and the status 404 for one that it
@@ -167,6 +171,20 @@ async function survey(site) {
   } catch {
     // Data that isn't JSON is none: the scenarios that need it name what is missing.
   }
+  // The pages that a reader can open, and an address that leads nowhere, which the
+  // 404 page answers.
+  const sitemap = await textOf(path.join(site, "sitemap.xml"));
+  const pages = [...sitemap.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)]
+    .map(([, url]) => url)
+    .filter((url) => url.startsWith(address));
+  // The entries of the browser's storage that the security page names, as code, such
+  // as /.__palette.
+  const security = await textOf(path.join(site, "security.html"));
+  const kept = new Set(
+    [...security.matchAll(/<code>(\/[^<]*\.__\w+)<\/code>/g)].map(
+      ([, key]) => key,
+    ),
+  );
   // The folders of the project websites at the address, which another repository
   // publishes, such as /homedarts-for-autodarts/.
   const websites = new Map();
@@ -185,6 +203,8 @@ async function survey(site) {
     history: history && new URL(history, address).pathname,
     moves,
     projects,
+    pages,
+    kept: [...kept].sort(),
     websites,
     search: await searchWord(site, home, websites),
   };
@@ -244,6 +264,25 @@ async function searchWord(site, home, websites) {
 
 // ---------------------------------------------------------------- the scenarios
 
+/** Types word into the search of a page, key by key, as a reader does: Material reads
+ * the query when a key goes up, when the box gets the focus and when its search is
+ * ready, so a text that appeared at once in the box after the index had loaded would
+ * find nothing. */
+async function typeIntoSearch(page, word) {
+  // The button of the search in the header on a phone, the box itself on a desktop.
+  const toggle = page.locator('label.md-header__button[for="__search"]');
+  if (await toggle.isVisible()) {
+    await must(
+      toggle.click(),
+      "The button of the search in the header can't be pressed",
+    );
+  }
+  await must(
+    page.locator("input.md-search__input").pressSequentially(word),
+    `The search box of ${page.url()} takes no text`,
+  );
+}
+
 /** The search finds a page of a project website. */
 async function search(page, hub) {
   expect(
@@ -277,21 +316,7 @@ async function search(page, hub) {
       "overrides/partials/search-hold.js, which overrides/main.html includes before the scripts of " +
       "the theme, no longer holds the request back.",
   );
-  // The button of the search in the header on a phone, the box itself on a desktop.
-  const toggle = page.locator('label.md-header__button[for="__search"]');
-  if (await toggle.isVisible()) {
-    await must(
-      toggle.click(),
-      "The button of the search in the header can't be pressed",
-    );
-  }
-  // Key by key, as a reader types: Material reads the query when a key goes up, when
-  // the box gets the focus and when its search is ready, so a text that appeared at
-  // once in the box after the index had loaded would find nothing.
-  await must(
-    page.locator("input.md-search__input").pressSequentially(word),
-    "The search box of the home page takes no text",
-  );
+  await typeIntoSearch(page, word);
   const wanted = folders.map((folder) => `${hub.address}${folder}/`);
   await must(
     page.waitForFunction(
@@ -548,37 +573,45 @@ async function crumbs(page, hub) {
   }
 }
 
-/** Reading a page asks no server but the address, in each language, as the security
- * page promises: the link to the repository in the header has no data-md-component,
- * with which the script of Material would ask api.github.com for the numbers of the
- * repository or of the account in every tab of a reader. */
+/** Reading a page, every one of the sitemap and the 404 page, asks no server but the
+ * address, as the security page promises: the link to the repository in the header has
+ * no data-md-component, with which the script of Material would ask api.github.com for
+ * the numbers of the repository or of the account in every tab of a reader. */
 async function ownServer(page, hub) {
+  expect(
+    hub.pages.length > 0,
+    `The sitemap of the website lists no page at ${hub.address}: the i18n plugin of mkdocs.yml writes it.`,
+  );
+  const context = page.context();
   const asked = new Set();
-  page.on("request", (request) => {
+  context.on("request", (request) => {
     const url = new URL(request.url());
     // A data: or blob: address is the page's own and asks no server.
     if (url.protocol.startsWith("http") && url.origin !== hub.origin) {
       asked.add(`${url.origin}${url.pathname}`);
     }
   });
-  for (const language of ["", "de/"]) {
-    for (const file of ["", "security.html", "roadmap.html", "releases.html"]) {
-      const address = `${hub.address}${language}${file}`;
-      await must(page.goto(address), `The page ${address} doesn't load`);
+  // In a few tabs at once, since each page waits until it asks nothing more.
+  const waiting = [...hub.pages, `${hub.address}leads-nowhere/`];
+  const read = async (tab) => {
+    for (let url = waiting.shift(); url; url = waiting.shift()) {
+      await must(tab.goto(url), `The page ${url} doesn't load`);
       // Material mounts its components and the search asks for its index once the
       // browser is idle after the load: wait until the page asks nothing more.
-      await page.waitForLoadState("networkidle").catch(() => {});
-      const counted = await page
+      await tab.waitForLoadState("networkidle").catch(() => {});
+      const counted = await tab
         .locator('.md-source[data-md-component="source"]')
         .count();
       expect(
         counted === 0,
-        `The link to the repository in the header of ${address} has data-md-component="source", ` +
+        `The link to the repository in the header of ${url} has data-md-component="source", ` +
           "with which the script of Material asks api.github.com for its numbers: source_facts " +
           "of .github/mkdocs_blueprint.py takes the attribute away at the build.",
       );
     }
-  }
+  };
+  const tabs = [page, await context.newPage(), await context.newPage()];
+  await Promise.all(tabs.map(read));
   expect(
     asked.size === 0,
     `Reading the pages asked another server, which docs/security.md says no page does: ${[...asked].sort().join(", ")}.`,
@@ -630,6 +663,62 @@ async function cards(page, hub) {
   }
 }
 
+/** What the website keeps in the browser of a reader who uses all that it remembers is
+ * what the security page names, and nothing else: no other entry of the storage, no
+ * cookie and no service worker. */
+async function storage(page, hub) {
+  expect(
+    hub.kept.length > 0,
+    "The security page names no entry that the website keeps in the browser, such as /.__palette: " +
+      "docs/security.md lists them under What you can expect.",
+  );
+  await must(page.goto(hub.address), "The home page doesn't load");
+  await must(
+    page
+      .locator('form[data-md-component="palette"] label')
+      .filter({ visible: true })
+      .first()
+      .click(),
+    "The home page has no switch of its colors in its header",
+  );
+  await typeIntoSearch(page, hub.search?.word ?? "search");
+  const trust = `${hub.address}trust.html`;
+  await must(page.goto(trust), `The page ${trust} doesn't load`);
+  await must(
+    page.locator(".tabbed-labels label").nth(1).click(),
+    `The page ${trust} has no tabs with the commands of each project`,
+  );
+  await must(
+    page.waitForFunction(
+      (kept) => kept.every((key) => localStorage.getItem(key) !== null),
+      hub.kept,
+      { timeout: WAIT },
+    ),
+    `The browser of a reader who picked the colors and a tab doesn't keep all of ${hub.kept.join(", ")}, ` +
+      "which docs/security.md names: take the entry that is gone off the page and its German translation",
+  );
+  const found = await page.evaluate(async () => ({
+    entries: [...Object.keys(localStorage), ...Object.keys(sessionStorage)],
+    workers: (await navigator.serviceWorker.getRegistrations()).length,
+  }));
+  const more = found.entries.filter((key) => !hub.kept.includes(key));
+  expect(
+    more.length === 0,
+    `The website keeps ${more.sort().join(", ")} in the browser of a reader, which docs/security.md doesn't ` +
+      "name: say on the page and its German translation what it holds, or keep the website from storing it.",
+  );
+  const cookies = await page.context().cookies();
+  expect(
+    cookies.length === 0,
+    `The website sets the cookie ${cookies.map(({ name }) => name).join(", ")}, where docs/security.md promises none.`,
+  );
+  expect(
+    found.workers === 0,
+    "The website registers a service worker, which could control every page of the address: docs/security.md " +
+      "promises that it registers none.",
+  );
+}
+
 export const SCENARIOS = [
   { id: "search", title: "The search finds a project website", run: search },
   {
@@ -666,6 +755,11 @@ export const SCENARIOS = [
     id: "no-other-server",
     title: "Reading a page asks no other server",
     run: ownServer,
+  },
+  {
+    id: "storage",
+    title: "The browser keeps only what the security page names",
+    run: storage,
   },
 ];
 

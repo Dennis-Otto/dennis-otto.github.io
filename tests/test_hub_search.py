@@ -67,6 +67,28 @@ def test_an_excerpt_is_the_plain_text_of_a_section(html: str, text: str) -> None
     assert hub.search.excerpt(html) == text
 
 
+@pytest.mark.parametrize(
+    "tag",
+    [
+        *("address", "blockquote", "dd", "details", "div", "dl", "dt", "figcaption"),
+        *("figure", "h1", "h2", "h3", "h4", "h5", "h6", "li", "ol", "p", "section"),
+        *("summary", "table", "td", "th", "tr", "ul"),
+    ],
+)
+def test_the_words_of_two_blocks_never_run_together(tag: str) -> None:
+    # Such as the cells of a table, which have no space between them in the HTML.
+    assert hub.search.plain(f"one<{tag}>two</{tag}>three") == "one two three"
+
+
+@pytest.mark.parametrize("tag", ["br", "hr"])
+def test_a_break_ends_a_word(tag: str) -> None:
+    assert hub.search.plain(f"one<{tag}>two") == "one two"
+
+
+def test_the_tags_within_a_word_and_a_block_of_code_leave_it_as_it_is() -> None:
+    assert hub.search.plain("o<b>n</b>e <pre>x <b>y</b></pre>two") == "one two"
+
+
 def test_a_long_text_is_cut_after_a_whole_word() -> None:
     words = " ".join(f"word{number}" for number in range(100))
 
@@ -89,7 +111,10 @@ def test_a_long_text_is_cut_after_a_whole_word() -> None:
         ("a" * 200 + " next", "a" * 199 + "…"),
         ("a" * 201, "a" * 199 + "…"),
         # The punctuation before the cut goes.
-        ("a" * 150 + ", " + "b" * 60, "a" * 150 + "…"),
+        *(
+            ("a" * 150 + f"{sign} " + "b" * 60, "a" * 150 + "…")
+            for sign in (",", ".", ";", ":")
+        ),
         ("a" * 199, "a" * 199),
         ("a" * 200, "a" * 200),
     ],

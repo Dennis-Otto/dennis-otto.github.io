@@ -163,6 +163,17 @@ def test_a_project_whose_releases_cant_be_read_has_none(
     # Without a warning, which would fail the strict build while the API is away.
     assert {record.levelno for record in caplog.records} == {logging.INFO}
     assert len(caplog.records) == 4
+    # The issue of the watch names two of these lines by how they begin, for whoever
+    # looks into the log.
+    links = (
+        "The Releases page links the releases of {} on GitHub until the next build: "
+    )
+    for start in (
+        f"{links.format('Dennis-Otto/tool')}HTTP Error 403: rate limit exceeded",
+        f"{links.format('Dennis-Otto/two')}Expecting value",
+        "The API of GitHub sent no list of the releases of Dennis-Otto/three",
+    ):
+        assert any(message.startswith(start) for message in caplog.messages), start
     assert caplog.messages[-1] == (
         "The Releases page and What's new have the releases of 0 of the 3 "
         "repositories of the catalog."
@@ -272,6 +283,13 @@ def test_a_failed_download_of_a_request_names_its_address(
             '<a href="https://example.org/?a=&quot;b&quot;">q</a>',
         ),
         ('<a href="http://example.org/">plain</a>', "plain"),
+        # A link that the notes leave out inside one that they keep, and an end
+        # without a link.
+        (
+            '<a href="https://x.org/">one <a href="http://x.org/">two</a> three</a>',
+            '<a href="https://x.org/">one two three</a>',
+        ),
+        ("<p>x</a> y</p>", "<p>x y</p>"),
         ('<a href="https://exa mple.org/">space</a>', "space"),
         ("<a>no address</a>", "no address"),
         ("<div><span>Text</span> &lt;script&gt;</div>", "Text &lt;script&gt;"),
@@ -303,6 +321,36 @@ def test_the_notes_keep_text_lists_code_and_links_to_https_alone(
     html: str, kept: str
 ) -> None:
     assert hub.releases.notes_html(html, "1.0.0") == kept
+
+
+@pytest.mark.parametrize(
+    "tag",
+    [
+        *("blockquote", "code", "dd", "del", "details", "dl", "dt", "em", "kbd", "li"),
+        *("ol", "p", "pre", "s", "strong", "sub", "summary", "sup", "table", "tbody"),
+        *("td", "tfoot", "th", "thead", "tr", "ul"),
+    ],
+)
+def test_the_notes_keep_every_element_of_a_text_without_its_attributes(
+    tag: str,
+) -> None:
+    html = f'<{tag} class="x" onclick="steal()">text</{tag}>'
+
+    assert hub.releases.notes_html(html, "1.0.0") == f"<{tag}>text</{tag}>"
+
+
+@pytest.mark.parametrize(
+    "tag",
+    [
+        *("audio", "button", "canvas", "form", "iframe", "math", "noscript", "object"),
+        *("picture", "script", "select", "style", "svg", "template", "textarea"),
+        "video",
+    ],
+)
+def test_the_notes_leave_an_element_out_with_everything_inside_it(tag: str) -> None:
+    html = f"before <{tag}><p>inside</p></{tag}>after"
+
+    assert hub.releases.notes_html(html, "1.0.0") == "before after"
 
 
 def test_the_headings_of_the_notes_stand_below_the_heading_of_their_release() -> None:
@@ -444,6 +492,8 @@ TOLD = "<li>The Copilot engine works with version 1.0.103 of its command line.</
         ("<p>One sentence.</p>", "One sentence"),
         ("<ul><li><strong>Alone</strong></li></ul>", "Alone"),
         ("<p>" + "word " * 40 + "</p>", " ".join(["word"] * 24) + "…"),
+        ("<p>" + "a" * 120 + "</p>", "a" * 120),
+        ("<p>" + "a" * 121 + "</p>", "a" * 119 + "…"),
         ("<h4>Only a heading</h4>", ""),
         ("", ""),
     ],
@@ -482,6 +532,23 @@ def test_a_release_of_maintenance_alone_is_known_by_the_scopes_of_its_pulls(
     notes: str, expected: bool
 ) -> None:
     assert hub.releases.maintenance(notes) is expected
+
+
+@pytest.mark.parametrize(
+    ("name", "told"),
+    [
+        # What these change, no user sees, whatever a person writes beside them.
+        *((name, True) for name in ("build", "chore", "ci", "refactor", "style")),
+        *((name, True) for name in ("test", "tests")),
+        # And these only when nobody says what they change for a user.
+        *((name, False) for name in ("deps", "deps-dev", "dev-deps", "docs")),
+    ],
+)
+def test_every_scope_of_maintenance_is_known(name: str, told: bool) -> None:
+    pull = f"<ul>{PULL.format(name)}</ul>"
+
+    assert hub.releases.maintenance(pull)
+    assert hub.releases.maintenance(f"<ul>{TOLD}</ul>{pull}") is told
 
 
 @pytest.mark.parametrize(
@@ -636,6 +703,19 @@ def test_the_build_shows_the_notes_for_users_once_and_tells_by_all_of_them(
     )
 
 
+def test_the_notes_of_a_release_begin_after_the_heading_with_its_version(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # release-please writes the version without the v of the tag above its notes.
+    body = "<h2>1.8.0 (2026-10-22)</h2><p>Dark mode.</p>"
+    listed = [release_data("v1.8.0", body_html=body)]
+    monkeypatch.setattr(hub.web, "download", releases_api({"Dennis-Otto/tool": listed}))
+
+    found = hub.releases.release_notes(hub.reader.read(catalog_data(entry())))
+
+    assert found["Dennis-Otto/tool"][0].notes == "<p>Dark mode.</p>"
+
+
 def test_what_s_new_without_releases_leaves_its_place_to_the_script() -> None:
     catalog = hub.reader.read(catalog_data(entry(), entry("two")))
 
@@ -694,6 +774,29 @@ def test_the_releases_page_has_the_releases_of_every_project_with_a_repo() -> No
         '<a href="https://github.com/Dennis-Otto/three/releases.atom"'
         ' type="application/atom+xml">Feed of The tool</a></p>',
     ]
+
+
+def test_the_releases_and_what_s_new_escape_the_texts_of_the_catalog() -> None:
+    data = catalog_data(entry(short={"en": 'A <b> & "c"', "de": "Werkzeug"}))
+    data["facts"]["projects"]["en"] = 'All "projects"'
+    data["facts"]["github"]["en"] = "On <GitHub>"
+    data["facts"]["releases"]["en"] = "Every one of {} & more"
+    data["facts"]["feed"]["en"] = "<{}>"
+    data["facts"]["maintenance"]["en"] = "<Upkeep>"
+    catalog = hub.reader.read(data)
+    tagged = release("v1.0.0", "2026-10-20", repo="x/y", maintenance=True)
+    notes: dict[str, tuple[hub.releases.Release, ...]] = {"Dennis-Otto/tool": (tagged,)}
+
+    history = hub.releases.release_history(catalog, "en", notes)
+    news = hub.releases.news(catalog, "en", notes)
+
+    name = "A &lt;b&gt; &amp; &quot;c&quot;"
+    assert f'<li><a href="#tool">{name}</a></li>' in history
+    assert 'aria-label="All &quot;projects&quot;"' in history
+    assert ">On &lt;GitHub&gt;</a></p>" in history
+    assert f">Every one of {name} &amp; more</a>" in history
+    assert f">&lt;{name}&gt;</a></p>" in history
+    assert '<span class="project-news__headline">&lt;Upkeep&gt;</span>' in news
 
 
 def test_the_german_releases_page_has_the_texts_in_german() -> None:

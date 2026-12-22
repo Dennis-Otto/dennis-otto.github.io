@@ -22,7 +22,7 @@ from hub_helpers import HOOKS, hooks, repository
 MOST_LINES = 750
 # The only imports of the hooks outside the standard library: a package of the tools of
 # the website in .github/docs-requirements.txt, inside the one function that needs it,
-# as module, function and import. A new one needs its line here and in README.md.
+# as module, function and import. A new one needs its line here and in DEVELOPMENT.md.
 TOOLS_OF_THE_WEBSITE = {
     ("events.py", "on_config", "mkdocs.exceptions"),
     ("pictures.py", "theme_icons", "material"),

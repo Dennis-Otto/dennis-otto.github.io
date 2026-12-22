@@ -13,17 +13,13 @@ This page says what the website at dennis-otto.github.io plans for the next year
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/the-roadmap.dark.svg">
-  <img src="images/diagrams/the-roadmap.svg" alt="The roadmap of the website: The next months bring a maintained theme in place of Material for MkDocs, which reaches its end of life on May 5, 2027, and the silver level of OpenSSF Best Practices with the levels of the OpenSSF Baseline. Later in 2027 the fonts and Mermaid, which the build downloads, get pinned hashes, or Mermaid is no longer downloaded. The website won't track its readers, run a server of its own, build the same bytes twice from live data, or seek the gold level while one person maintains it.">
+  <img src="images/diagrams/the-roadmap.svg" alt="The roadmap of the website: The next months bring a maintained theme in place of Material for MkDocs, which reaches its end of life on May 5, 2027, and the silver level of OpenSSF Best Practices with the levels of the OpenSSF Baseline. The website won't track its readers, run a server of its own, build the same bytes twice from live data, or seek the gold level while one person maintains it.">
 </picture>
 
 ## Next, until the spring of 2027
 
 - **A maintained theme.** Material for MkDocs, the theme of every website of the address, went into maintenance mode with [version 9.7.0](https://github.com/squidfunk/mkdocs-material/releases/tag/9.7.0) in November 2025 and reaches its end of life on May 5, 2027, as the [notes of version 9.8.0](https://github.com/squidfunk/mkdocs-material/releases/tag/9.8.0) say, with critical fixes and security updates until that date. The website moves to a maintained successor before then, such as Zensical, which the team of Material builds, once it builds this website with its hooks, its two languages and its privacy, together with every website of the blueprint, which share one configuration of MkDocs: the blueprint plans the move in [its issue #872](https://github.com/Dennis-Otto/repo-blueprint/issues/872), and its update brings it here. Until then, the Docs workflow installs Material pinned by its hashes, and Renovate brings each of its fixes.
 - **The silver level of OpenSSF Best Practices.** The website holds the passing level of [OpenSSF Best Practices](https://www.bestpractices.dev/projects/16446) since November 2026. Its README shows both badges, this page is its roadmap, and Ruff, mypy and Biome check the coding standards of its Python and its JavaScript, which were the open criteria of silver; the levels of the OpenSSF Baseline follow.
-
-## Later in 2027
-
-- **Pinned downloads at the build.** The privacy plugin downloads the fonts from Google Fonts and Mermaid from unpkg in every build, without a pinned hash, as the [residual risks](security.md#residual-risks) say. The hooks of the blueprint pin the version of Mermaid already. The downloads are to get pinned hashes, or Mermaid is no longer to be downloaded at all, since every diagram of this website is a picture. Both are changes of the hooks of the blueprint: the blueprint plans them in [its issue #935](https://github.com/Dennis-Otto/repo-blueprint/issues/935), and its update brings them here.
 
 ## What the website won't do
 

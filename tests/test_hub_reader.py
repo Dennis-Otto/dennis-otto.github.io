@@ -146,6 +146,61 @@ def test_a_missing_german_text_is_named_with_its_project() -> None:
     ]
 
 
+@pytest.mark.parametrize("key", ["name", "tagline", "summary"])
+def test_every_text_of_a_project_is_named_by_its_key(key: str) -> None:
+    project = entry()
+    project[key]["de"] = 7
+
+    assert problems(catalog_data(project)) == [
+        f"tool: {key}.de must be a text on one line."
+    ]
+
+
+def test_an_address_in_a_language_that_the_catalog_lacks_is_named() -> None:
+    project = entry()
+    project["docs"]["fr"] = "https://example.org/fr/"
+
+    assert problems(catalog_data(project)) == [
+        "tool: docs.fr is in a language that languages doesn't list (en, de)."
+    ]
+
+
+def test_the_button_of_the_documentation_has_no_address_of_its_own() -> None:
+    # Each project has its own, docs.
+    data = catalog_data()
+    del data["documentation"]["icon"]
+    data["documentation"]["url"] = "https://example.org/"
+
+    assert problems(data) == [
+        "documentation.url is unknown; known are icon, label.",
+        "documentation.icon is missing.",
+    ]
+
+
+def test_a_missing_text_with_a_place_for_a_value_is_one_problem() -> None:
+    # Not a second one, that it doesn't hold {} either.
+    data = catalog_data()
+    del data["facts"]["released"]["en"]
+    del data["trust"]["policy"]["value"]["de"]
+    del data["trust"]["sbom"]["label"]
+    del data["requirements"]["label"]["de"]
+
+    assert problems(data) == [
+        "facts.released.en is missing.",
+        "trust.sbom.label needs a text in every language: trust.sbom.label.en, "
+        "trust.sbom.label.de.",
+        "trust.policy.value.de is missing.",
+        "requirements.label.de is missing.",
+    ]
+
+
+def test_a_project_without_a_slug_and_a_group_lacks_its_slug_alone() -> None:
+    board = without_card(without_repo(entry("board")))
+    del board["slug"]
+
+    assert problems(catalog_data(entry(), board)) == ["project 2: slug is missing."]
+
+
 def test_every_problem_of_the_catalog_is_named_at_once() -> None:
     first = entry("one", icon="Material Tools", sumary="typo")
     first["name"] = "Only English"
@@ -477,6 +532,12 @@ def test_every_problem_of_a_group_is_named() -> None:
 def test_a_project_names_a_group_of_the_catalog() -> None:
     assert problems(catalog_data(entry(), entry("other", group="toys"))) == [
         "other: group must be the id of a group of the catalog (tools), not 'toys'.",
+    ]
+    data = catalog_data(entry(), entry("other", group="toys"), entry("x", group="more"))
+    data["group"].append(group_data("more"))
+    assert problems(data) == [
+        "other: group must be the id of a group of the catalog (tools, more), not "
+        "'toys'.",
     ]
 
 

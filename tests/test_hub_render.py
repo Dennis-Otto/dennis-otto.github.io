@@ -10,6 +10,7 @@ import re
 from html import escape
 from types import SimpleNamespace
 from typing import Any
+from xml.etree import ElementTree
 
 import pytest
 
@@ -336,6 +337,16 @@ def test_the_build_reads_the_level_of_every_project_at_bestpractices_dev(
     # Without a warning, which would fail the strict build while the website is away.
     assert {record.levelno for record in caplog.records} == {logging.INFO}
     assert len(caplog.records) == 4
+    page = "https://www.bestpractices.dev/projects/{}.json"
+    for start in (
+        f"{page.format(4)} holds no level of the OpenSSF Best Practices: 'in_progress'",
+        "The cards leave out the level of "
+        f"{page.format(5)} until the next build: {page.format(5)}: 503",
+        "The cards leave out the level of "
+        f"{page.format(6)} until the next build: Expecting value",
+        f"{page.format(7)} holds no level of the OpenSSF Best Practices: None",
+    ):
+        assert any(message.startswith(start) for message in caplog.messages), start
 
 
 def test_the_build_asks_for_no_level_without_a_project_at_bestpractices_dev(
@@ -562,6 +573,47 @@ def test_the_real_trust_page_names_each_shared_guarantee_once() -> None:
         assert text.count('<tr><th scope="row">') == len(projects)
         assert text.count("/blob/main/SECURITY.md") == len(projects)
         assert text.count("/security/advisories/new") == len(projects)
+
+
+def test_the_table_of_the_numbers_is_whole_html() -> None:
+    table = hub.render.numbers_table(trust_catalog(), "en", {1: "silver"})
+
+    root = ElementTree.fromstring(table)
+
+    # The head with its six columns, and a body with a row of as many for each
+    # project, and no text beside the cells.
+    rows = root.findall("./table/thead/tr") + root.findall("./table/tbody/tr")
+    assert [[cell.tag for cell in row] for row in rows] == [
+        ["th"] * 6,
+        ["th", *["td"] * 5],
+        ["th", *["td"] * 5],
+    ]
+    for element in root.iter():
+        if element.tag not in ("th", "td", "a"):
+            assert not (element.text or "").strip(), element.tag
+        assert element.tag == "a" or not (element.tail or "").strip(), element.tag
+
+
+def test_a_project_without_its_number_never_takes_the_level_of_another() -> None:
+    catalog = hub.reader.read(catalog_data(entry(), entry("two", bestpractices=1)))
+    levels = {1: "gold"}
+
+    assert "gold" not in hub.render.facts(catalog, catalog.projects[0], "en", levels)
+    table = hub.render.numbers_table(catalog, "en", levels)
+    assert table.count(">gold</a></td>") == 1
+    assert table.index("Dennis-Otto/two") < table.index(">gold</a></td>")
+
+
+def test_the_commands_go_on_after_a_project_without_a_repo() -> None:
+    catalog = hub.reader.read(
+        catalog_data(entry("one"), without_repo(entry("site")), entry("two"))
+    )
+
+    commands = hub.render.verification(catalog, "en")
+
+    assert "gh release verify --repo Dennis-Otto/one\n" in commands
+    assert "gh release verify --repo Dennis-Otto/two\n" in commands
+    assert commands.count('=== "') == 2
 
 
 def test_the_commands_verify_the_latest_release_of_every_project() -> None:

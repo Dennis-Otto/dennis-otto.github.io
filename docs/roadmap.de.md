@@ -13,17 +13,13 @@ Diese Seite sagt, was die Website unter dennis-otto.github.io im nächsten Jahr 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/the-roadmap.de.dark.svg">
-  <img src="images/diagrams/the-roadmap.de.svg" alt="Der Fahrplan der Website: Die nächsten Monate bringen ein gepflegtes Theme anstelle von Material for MkDocs, das am 5. Mai 2027 sein Lebensende erreicht, und die Silber-Stufe von OpenSSF Best Practices mit den Stufen der OpenSSF Baseline. Später im Jahr 2027 bekommen die Schriften und Mermaid, die der Build herunterlädt, festgelegte Hashes, oder Mermaid wird gar nicht mehr heruntergeladen. Die Website wird ihre Leser nicht verfolgen, keinen eigenen Server betreiben, aus Live-Daten nicht zweimal dieselben Bytes bauen und die Gold-Stufe nicht anstreben, solange eine Person sie pflegt.">
+  <img src="images/diagrams/the-roadmap.de.svg" alt="Der Fahrplan der Website: Die nächsten Monate bringen ein gepflegtes Theme anstelle von Material for MkDocs, das am 5. Mai 2027 sein Lebensende erreicht, und die Silber-Stufe von OpenSSF Best Practices mit den Stufen der OpenSSF Baseline. Die Website wird ihre Leser nicht verfolgen, keinen eigenen Server betreiben, aus Live-Daten nicht zweimal dieselben Bytes bauen und die Gold-Stufe nicht anstreben, solange eine Person sie pflegt.">
 </picture>
 
 ## Als Nächstes, bis zum Frühjahr 2027
 
 - **Ein gepflegtes Theme.** Material for MkDocs, das Theme aller Websites der Adresse, ist mit [Version 9.7.0](https://github.com/squidfunk/mkdocs-material/releases/tag/9.7.0) im November 2025 in den Wartungsmodus gegangen und erreicht am 5. Mai 2027 sein Lebensende, wie die [Notizen der Version 9.8.0](https://github.com/squidfunk/mkdocs-material/releases/tag/9.8.0) sagen, mit Korrekturen kritischer Fehler und Sicherheitsupdates bis zu diesem Tag. Die Website wechselt vorher zu einem gepflegten Nachfolger, etwa Zensical, das das Team von Material baut, sobald es diese Website mit ihren Hooks, ihren zwei Sprachen und ihrem Datenschutz baut, zusammen mit allen Websites des Blueprints, die sich eine Konfiguration von MkDocs teilen: Der Blueprint plant den Wechsel in [seinem Issue #872](https://github.com/Dennis-Otto/repo-blueprint/issues/872), und sein Update bringt ihn hierher. Bis dahin installiert der Docs-Workflow Material mit festgelegten Hashes, und Renovate bringt jede seiner Korrekturen.
 - **Die Silber-Stufe von OpenSSF Best Practices.** Die Website hat seit November 2026 die Stufe *passing* von [OpenSSF Best Practices](https://www.bestpractices.dev/projects/16446). Ihre README zeigt beide Badges, diese Seite ist ihr Fahrplan, und Ruff, mypy und Biome prüfen die Programmierstandards ihres Python und ihres JavaScript; das waren die offenen Kriterien von Silber. Die Stufen der OpenSSF Baseline folgen.
-
-## Später im Jahr 2027
-
-- **Festgelegte Downloads beim Bauen.** Das Privacy-Plugin lädt bei jedem Build die Schriften von Google Fonts und Mermaid von unpkg herunter, ohne festgelegten Hash, wie die [verbleibenden Risiken](security.md#verbleibende-risiken) sagen. Die Hooks des Blueprints legen die Version von Mermaid schon fest. Die Downloads sollen festgelegte Hashes bekommen, oder Mermaid soll gar nicht mehr heruntergeladen werden, da jedes Diagramm dieser Website ein Bild ist. Beides sind Änderungen der Hooks des Blueprints: Der Blueprint plant sie in [seinem Issue #935](https://github.com/Dennis-Otto/repo-blueprint/issues/935), und sein Update bringt sie hierher.
 
 ## Was die Website nicht tun wird
 

@@ -55,6 +55,40 @@ def test_the_hub_writes_the_page_of_every_picture_that_it_draws(
     assert sorted(path.name for path in folder.iterdir()) == ["tool.de.html"]
 
 
+def test_the_hub_draws_on_after_a_card_without_a_drawing(tmp_path: Path) -> None:
+    # A card with the picture of its social preview in every language, and a project
+    # without a card.
+    board = entry("board")
+    for key in ("group", "image", "alt"):
+        del board[key]
+    catalog = hub.reader.read(
+        catalog_data(entry("plain", second="board"), board, drawn())
+    )
+
+    listed = hub.pictures.drawings(catalog, tmp_path / "new" / "pages", "${name}", None)
+
+    assert [line.split()[1] for line in listed.splitlines()] == [
+        "docs/images/projects/de/tool.webp"
+    ]
+    # And the list of the social previews leaves out the project without a card.
+    assert [
+        line.split()[0] for line in hub.pictures.pictures(catalog).splitlines()
+    ] == ["Dennis-Otto/plain", "Dennis-Otto/tool"]
+
+
+def test_the_page_of_a_drawn_picture_escapes_the_name_of_its_project(
+    tmp_path: Path,
+) -> None:
+    name = {"en": "The tool", "de": "Das <Werkzeug> & mehr"}
+    catalog = hub.reader.read(catalog_data(drawn(name=name)))
+
+    hub.pictures.drawings(catalog, tmp_path, "${name}", None)
+
+    assert (tmp_path / "tool.de.html").read_text(encoding="utf-8") == (
+        "Das &lt;Werkzeug&gt; &amp; mehr"
+    )
+
+
 def test_a_drawn_picture_hangs_a_screenshot_that_is_cut_at_its_foot(
     tmp_path: Path,
 ) -> None:

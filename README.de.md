@@ -50,32 +50,46 @@ Wie sie zusammengehören: Die Werkzeuge für Maintainer machen und pflegen jedes
 
 [dennis-otto.github.io/dashboard](https://dennis-otto.github.io/dashboard/) ist die kurze Adresse des [Dashboards aller Repositorys](https://dennis-otto.github.io/repo-blueprint/dashboard/), das der Blueprint baut.
 
-## Eine Liste der Projekte
+## Was die Website kann
 
-Jedes Projekt steht einmal in [projects.toml](projects.toml): seine Gruppe, sein Name, seine Texte, sein Bild und seine Links, auf Englisch und auf Deutsch. Während MkDocs die Website baut, setzen die Hooks in [.github/mkdocs_project.py](.github/mkdocs_project.py) die Gruppen mit einer Karte für jedes Projekt in beide Startseiten, in der Sprache der Seite. Dieselbe Datei schreibt die Tabelle oben, zwischen ihren beiden Markierungen, und die englische in [README.md](README.md):
+- **Sie findet die Seiten aller Projekte.** Das Suchfeld oben durchsucht auch die Website jedes Projekts: *Cricket* findet die Spiele von HomeDarts for Autodarts und *archive account* die Anleitung von Paperless Sync.
+- **Sie hält sich selbst aktuell.** Jede Karte zeigt das neueste Release ihres Projekts, womit es funktioniert und die Zahlen seiner Qualität, und die Seite [Neuigkeiten](https://dennis-otto.github.io/de/releases.html) die Notizen der letzten Releases, mit einem Feed für den Feedreader.
+- **Sie zeigt, wie du ein Release selbst prüfst.** Die Seite [Vertrauen](https://dennis-otto.github.io/de/trust.html) nennt die Garantien, die jedes Projekt gibt, und die Befehle, die sie prüfen.
+- **Sie achtet deine Privatsphäre.** Sie setzt kein Cookie und verfolgt niemanden, und eine Seite zu lesen fragt keinen anderen Server, wie die [Sicherheitsseite](https://dennis-otto.github.io/de/security.html) beschreibt.
+- **Sie hält alte Links am Leben.** Eine Adresse eines Projekts, das seitdem umbenannt wurde, führt zur selben Seite seiner heutigen Website.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/search-still-dark.de.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/search-still-light.de.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/search-dark.de.webp">
+  <img src="docs/images/search-light.de.webp" alt="Animation: die Suche von dennis-otto.github.io. Auf der deutschen Startseite klickt jemand in das Suchfeld oben und tippt token, Buchstabe für Buchstabe. Mit jedem Buchstaben ändert sich die Liste der Ergebnisse unter dem Feld, und für token zeigt sie die passenden Seiten der Websites mehrerer Projekte, jeder Titel beginnt mit dem kurzen Namen seines Projekts, und das Wort Token ist in jedem hervorgehoben. Dann wählt die Pfeiltaste das erste Ergebnis.">
+</picture>
+
+## Wie sie funktioniert
+
+Jedes Projekt steht einmal in [projects.toml](projects.toml), auf Englisch und auf Deutsch. MkDocs mit dem Material-Theme baut die Website daraus und aus den Seiten in [docs/](docs/) und veröffentlicht sie mit jeder Änderung von `main` und einmal am Tag auf GitHub Pages. Dieselbe Liste schreibt die Tabelle oben und die von [README.md](README.md):
 
 ```sh
 python3 -I .github/mkdocs_project.py --write
 ```
-
-Die Tabelle dieser Datei zeigt die deutschen Texte und die deutschen Adressen zuerst, die englische die englischen; beide halten jede Adresse von projects.toml, damit der Link-Check, der die Markdown-Dateien liest, auch die Buttons der Karten prüft. `bash scripts/check.sh` schlägt fehl, wenn eine der beiden Tabellen von projects.toml abweicht, und in einem Pull Request [repariert sich eine abweichende Tabelle selbst](README.md#the-checks-of-this-website).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/one-list-of-the-projects.de.dark.svg">
   <img src="docs/images/diagrams/one-list-of-the-projects.de.svg" alt="Eine Liste der Projekte: projects.toml nennt jedes Projekt einmal. Während MkDocs die Website baut, machen die Hooks der Website daraus die Gruppen und Karten der englischen und der deutschen Startseite, die strukturierten Daten der Startseite, die 404-Seite der ganzen Adresse sowie robots.txt, security.txt und llms.txt. Mit --write machen sie daraus die Tabellen von README.md auf Englisch und README.de.md auf Deutsch, und scripts/check.sh prüft mit --check, dass beide aktuell sind. Mit --pictures listen sie die Bilder der Karten, die scripts/project-pictures.sh aus der Social Preview jedes Repositorys macht.">
 </picture>
 
-Der Katalog-Bot vergleicht projects.toml jeden Montag mit GitHub und den Websites der Projekte. Was nur eine richtige Änderung zulässt, ändert er selbst in einem Pull Request, den ein Mensch merged: eine deutsche Website, die hinzukam oder verschwand, eine Website in einem neuen Ordner und das Licht hinter dem Bildschirmfoto des deutschen Bildes einer Karte, `drawing.accent`, wenn die Social Preview des Repositorys diese Farbe nicht enthält und genau einen `--accent` nennt; das Bild zeichnet danach der Screenshot-Bot neu. Jeden Tag nach dem täglichen Build prüft seine Wache außerdem, wovon die veröffentlichte Website abhängt: die Daten des Dashboards in der Form, die [docs/javascripts/projects.js](docs/javascripts/projects.js) liest und [.github/dashboard-fields.json](.github/dashboard-fields.json) beschreibt, höchstens einen Tag alt, den Suchindex jeder Projekt-Website, die Seite Neuigkeiten und den Suchindex dieser Website, die die Notizen jedes Projekts und die Einträge jeder Projekt-Website enthalten müssen, `security.txt`, `robots.txt` und die Sitemap an der Wurzel der Adresse und jede alte Adresse in `former/`. Eine Adresse, die gerade nicht erreichbar ist, etwa mit dem 503 eines kurzen Ausfalls von GitHub Pages, fragen beide bis zu dreimal, nach 2 und dann 10 Sekunden Pause, höchstens 3 Minuten lang; erst ein Ausfall, der so lange anhält, lässt den Lauf mit der Meldung seines letzten Versuchs fehlschlagen, ohne das Issue anzufassen, ebenso wie eine andere Antwort, etwa 403, schon beim ersten Versuch. Was nicht mehr stimmt, steht mit seiner Lösung im Issue *The live websites need attention*, wie [README.md](README.md#the-watch-of-the-live-websites) beschreibt:
+Um den Rest kümmern sich Bots. Jeden Montag vergleicht der Katalog-Bot die Liste mit GitHub und den Websites der Projekte, und jeden Tag wacht er über das, wovon die veröffentlichte Website abhängt; der Screenshot-Bot erneuert die Bilder der Karten und dieser README.
 
-```sh
-python3 -I .github/mkdocs_project.py --watch
-```
+[DEVELOPMENT.md](DEVELOPMENT.md) ist das Handbuch dazu, auf Englisch. Die Teile, die du am ehesten brauchst:
 
-Wie die Website sonst funktioniert, von der Suche über alle Projekte bis zur Trust-Seite, beschreibt [README.md](README.md#how-the-website-works) auf Englisch.
+- [Ein Projekt hinzufügen](DEVELOPMENT.md#add-a-project) oder [umbenennen](DEVELOPMENT.md#rename-a-project), Schritt für Schritt.
+- [Der Katalog-Bot](DEVELOPMENT.md#the-catalog-bot) und [die Wache über die veröffentlichten Websites](DEVELOPMENT.md#the-watch-of-the-live-websites), wenn eines ihrer Issues offen ist.
+- [Bilder und Icons](DEVELOPMENT.md#pictures-and-icons) und die Befehle, die sie machen.
+- [Eine Suche für jede Website](DEVELOPMENT.md#one-search-for-every-website), [die Live-Fakten](DEVELOPMENT.md#live-facts) und [die Dateien an der Wurzel der Adresse](DEVELOPMENT.md#one-address-every-website), etwa `robots.txt`.
 
 ## Die Website ansehen
 
-Die Seiten liegen in [docs/](docs/), jede deutsche als `NAME.de.md` neben ihrer englischen, wie `index.de.md` neben `index.md`. MkDocs mit dem Material-Theme baut sie, und der Docs-Workflow veröffentlicht die Website mit jeder Änderung von `main` auf GitHub Pages. Beim Schreiben zeigt sie dir eine Vorschau unter <http://127.0.0.1:8000>, mit den Werkzeugen des Docs-Workflows in einer eigenen virtuellen Umgebung, `.venv-docs`, die git ignoriert:
+Beim Schreiben siehst du sie unter <http://127.0.0.1:8000>, mit den Werkzeugen des Docs-Workflows in einer eigenen virtuellen Umgebung, `.venv-docs`, die git ignoriert:
 
 ```sh
 python3 -m venv .venv-docs
@@ -93,19 +107,37 @@ py -3 -m venv .venv-docs
 
 ## Mitmachen
 
-Jede Änderung kommt über einen Pull Request, dessen Titel [Conventional Commits](https://www.conventionalcommits.org/) folgt, mit abgezeichneten Commits (`git commit -s`). Die Prüfungen der CI laufen lokal mit
+Jede Änderung kommt über einen Pull Request, dessen Titel [Conventional Commits](https://www.conventionalcommits.org/) folgt, mit abgezeichneten und signierten Commits (`git commit -s -S`). [CONTRIBUTING.md](CONTRIBUTING.md) erklärt auf Englisch die Einrichtung und die Regeln. Die Prüfungen der CI laufen lokal mit
 
 ```sh
 bash scripts/check.sh
 ```
 
-[CONTRIBUTING.md](CONTRIBUTING.md) erklärt auf Englisch die Einrichtung und die Regeln, und [README.md](README.md#development) die Prüfungen dieser Website.
+### Programmierstandards
 
-Der Code folgt den Programmierstandards des Blueprints, die [README.md](README.md#coding-standards) auf Englisch nennt: das Python dem Format und den Regeln von Ruff und dem strengen Modus von mypy, das JavaScript dem Format und den empfohlenen Regeln von Biome. `bash scripts/check-project.sh` prüft beide, und `bash scripts/check-project.sh --fix` korrigiert, was Ruff und Biome korrigieren können.
+Der Code dieser Website folgt den Standards des Blueprints für seine Sprachen, neben denen, die [CONTRIBUTING.md](CONTRIBUTING.md#coding-standards) für die Shell-Skripte, die Workflows, das Markdown und jede Textdatei nennt:
+
+- **Python**, also die Hooks in `.github/mkdocs_project.py` und `.github/hub/`, `scripts/screenshots.py` und die Tests, folgt [PEP 8](https://peps.python.org/pep-0008/) im Format von [Ruff](https://docs.astral.sh/ruff/), das dem von Black entspricht, mit den Regeln von Ruff, die [ruff.toml](ruff.toml) auswählt, denen des Blueprints: pycodestyle, Pyflakes, isort, flake8-bugbear, pyupgrade, flake8-simplify, flake8-pytest-style und den eigenen Regeln von Ruff. Der Code hat Type Hints, die mypy mit [mypy.ini](mypy.ini) in seinem strengen Modus prüft, und läuft mit Python 3.11 oder neuer.
+- **JavaScript**, also die Skripte, die der Browser aus `docs/javascripts/` und `overrides/partials/` ausführt, und ihre Tests in `tests/`, folgt dem Format und den empfohlenen Regeln von [Biome](https://biomejs.dev/), mit sortierten Importen und den Einrückungen von `.editorconfig`, wie [biome.jsonc](biome.jsonc) sie einstellt, den Einstellungen der JavaScript-Projekte des Blueprints. Die Skripte sind klassische Skripte im Strict Mode, ohne einen Schritt, der sie baut.
+
+`bash scripts/check-project.sh` prüft beides, mit den Werkzeugen von `requirements-test.txt` und `tests/lint/package-lock.json`, und `bash scripts/check-project.sh --fix` korrigiert, was Ruff und Biome korrigieren können. Der Code des Blueprints in `.github/`, etwa `.github/blueprint/`, behält die Einstellungen des Blueprints, der ihn dort prüft. Eine Ausnahme von einer Regel ist selten und nennt ihren Grund in einem Kommentar an ihrer Stelle, wie in `ruff.toml` und `biome.jsonc`.
+
+### Die Prüfungen dieser Website
+
+`bash scripts/check.sh` führt zuletzt [scripts/check-project.sh](scripts/check-project.sh) aus, das seine festgelegten Werkzeuge selbst installiert: Es führt die Tests der Skripte und der Hooks aus, jede Zeile und jeden Zweig davon, und prüft das Format, die Regeln und die Typen des Codes und dass beide READMEs die Tabelle von projects.toml haben. In einem Pull Request behebt ein Bot, was ein Befehl beheben kann, etwa eine abweichende Tabelle.
+
+Nach einem Build prüft `bash scripts/check-site.sh site`, was der Build in seinen Dateien verspricht, und benutzt die Website in Chrome, wie es Leser tun. [DEVELOPMENT.md](DEVELOPMENT.md#the-checks-of-this-website) erklärt auf Englisch jede Prüfung und was zu tun ist, wenn sie fehlschlägt.
 
 ## Hilfe und Sicherheit
 
-Eine Frage, ein Problem oder eine Idee zu einem Projekt gehört in die Issues seines eigenen Repositorys, das die Tabelle oben verlinkt; die Issues dieses Repositorys sind für die Website selbst. Sicherheitslücken meldest du vertraulich, wie es [SECURITY.md](SECURITY.md) beschreibt; die [Sicherheitsseite](https://dennis-otto.github.io/de/security.html) verlinkt das Formular für vertrauliche Meldungen jeder Website der Adresse.
+Eine Frage, ein Problem oder eine Idee zu einem Projekt gehört in die Issues seines eigenen Repositorys, das die Tabelle oben verlinkt. Die [Issue-Auswahl](https://github.com/Dennis-Otto/dennis-otto.github.io/issues/new/choose) dieses Repositorys verlinkt sie ebenfalls; ihre eigenen beiden Formulare sind für die Website selbst. [SUPPORT.md](SUPPORT.md) sagt auf Englisch, was mit einem Issue geschieht.
+
+Melde eine Sicherheitslücke vertraulich, wie es [SECURITY.md](SECURITY.md) auf Englisch beschreibt; die [Sicherheitsseite](https://dennis-otto.github.io/de/security.html) verlinkt das Formular für vertrauliche Meldungen jeder Website der Adresse.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/where-an-issue-goes.de.dark.svg">
+  <img src="docs/images/diagrams/where-an-issue-goes.de.svg" alt="Wohin ein Issue gehört: Die Issue-Auswahl dieses Repositorys schickt eine Frage, ein Problem oder eine Idee zu einem Projekt in die Issues seines eigenen Repositorys. Ein Problem mit der Website oder eine Idee für sie bleibt hier, und eine Sicherheitslücke geht in ein vertrauliches Security Advisory. In beiden Repositorys schreibt der Issue-Assistent eine erste Analyse, und das Feld Area des Formulars wählt das Label des Bereichs.">
+</picture>
 
 ## Lizenz
 

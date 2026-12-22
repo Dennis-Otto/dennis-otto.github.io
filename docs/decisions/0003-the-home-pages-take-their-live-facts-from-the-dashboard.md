@@ -23,6 +23,8 @@ Option 3, for the numbers that change often, and the build for the one that does
 
 The head of the home pages names no feed, although the issue asked for it: Material asks the folder of every `link rel="alternate"` in the head for its `sitemap.xml`, to switch between the languages, and the dashboard publishes none, so every reader would make a failed request. *What's new* links the feed instead; once the dashboard publishes a sitemap, the head can name it.
 
+*Since November 2026,* the head of the home pages and of the Releases pages names the feed after all, so that a feed reader finds it at their address, and the dashboard publishes a sitemap in its folder, so the request of Material succeeds.
+
 ## Consequences
 
 - The numbers on the home pages follow the dashboard within two hours, without a build of the website, a token or a request to another server.

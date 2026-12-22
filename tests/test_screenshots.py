@@ -229,10 +229,10 @@ def test_every_picture_is_taken_in_both_color_schemes_in_its_size(
 
 
 def test_the_pictures_are_those_of_readme_and_the_about_pages() -> None:
-    # README.md shows the home page on a desktop and on a phone, the Trust page and
-    # the search, which the About pages show too, the German one that of the German
-    # home page, by the name with .de that MkDocs serves on the German pages; and
-    # README.de.md the German home page on a desktop, by the same name with .de.
+    # README.md shows the home page on a desktop and the search, which the About pages
+    # show too, and DEVELOPMENT.md the home page on a phone and the Trust page;
+    # README.de.md the German home page and its search, by the names with .de that
+    # MkDocs serves on the German pages.
     shots = {shot.name: shot for shot in screenshots.SHOTS}
 
     assert list(shots) == [
@@ -575,38 +575,55 @@ def pictures(text: str) -> list[str]:
     return re.findall(r"<picture>.*?</picture>", text, re.S)
 
 
-def test_the_readme_shows_every_picture_in_both_color_schemes() -> None:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    shown = re.findall(
-        r'(?:src|srcset)="docs/images/((?:website|search)[^"]*)"', readme
-    )
+@pytest.mark.parametrize(
+    ("page", "names"),
+    [
+        (
+            "README.md",
+            ("website-{}.png", "search-{}.webp", "search-still-{}.webp"),
+        ),
+        (
+            "README.de.md",
+            ("website-{}.de.webp", "search-{}.de.webp", "search-still-{}.de.webp"),
+        ),
+        ("DEVELOPMENT.md", ("website-phone-{}.webp", "website-trust-{}.webp")),
+    ],
+)
+def test_the_readmes_and_the_manual_show_every_picture_in_both_color_schemes(
+    page: str, names: tuple[str, ...]
+) -> None:
+    text = (ROOT / page).read_text(encoding="utf-8")
+    shown = re.findall(r'(?:src|srcset)="docs/images/((?:website|search)[^"]*)"', text)
 
     assert sorted(shown) == sorted(
-        f"{name}-{scheme}.{ending}"
-        for name, ending in (
-            ("website", "png"),
-            ("website-phone", "webp"),
-            ("website-trust", "webp"),
-            ("search", "webp"),
-            ("search-still", "webp"),
-        )
-        for scheme in screenshots.SCHEMES
+        name.format(scheme) for name in names for scheme in screenshots.SCHEMES
     )
     for name in shown:
         assert (ROOT / "docs" / "images" / name).is_file(), name
+
+
+@pytest.mark.parametrize(
+    ("page", "ending"), [("README.md", "webp"), ("README.de.md", "de.webp")]
+)
+def test_the_readmes_show_the_still_of_the_search_to_who_prefers_less_motion(
+    page: str, ending: str
+) -> None:
+    readme = (ROOT / page).read_text(encoding="utf-8")
     # The browser takes the first source that fits: the still for a reader who
     # prefers reduced motion, in either scheme, before the animation.
     search = next(
-        picture for picture in pictures(readme) if "search-light.webp" in picture
+        picture for picture in pictures(readme) if f"search-light.{ending}" in picture
     )
     assert re.findall(r'<source media="([^"]+)"', search) == [
         "(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)",
         "(prefers-reduced-motion: reduce)",
         "(prefers-color-scheme: dark)",
     ]
-    assert search.index("search-still-dark.webp") < search.index(
-        "search-still-light.webp"
-    )
+    assert re.findall(r'srcset="docs/images/([^"]+)"', search) == [
+        f"search-still-dark.{ending}",
+        f"search-still-light.{ending}",
+        f"search-dark.{ending}",
+    ]
 
 
 @pytest.mark.parametrize("page", ["about.md", "about.de.md"])

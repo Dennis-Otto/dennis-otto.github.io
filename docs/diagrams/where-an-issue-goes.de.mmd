@@ -1,0 +1,28 @@
+---
+config:
+  flowchart:
+    wrappingWidth: 400
+---
+flowchart TB
+    accTitle: Wohin ein Issue gehört
+    accDescr: Die Issue-Auswahl dieses Repositorys schickt eine Frage, ein Problem oder eine Idee zu einem Projekt in die Issues seines eigenen Repositorys. Ein Problem mit der Website oder eine Idee für sie bleibt hier, und eine Sicherheitslücke geht in ein vertrauliches Security Advisory. In beiden Repositorys schreibt der Issue-Assistent eine erste Analyse, und das Feld Area des Formulars wählt das Label des Bereichs.
+
+    you(["Du: eine Frage,<br>ein Problem oder eine Idee"])
+    chooser{"Neues Issue in<br>dennis-otto.github.io"}
+    project["Die Issues seines eigenen<br>Repositorys, etwa<br>homedarts-for-autodarts"]
+    website["Problem with the website<br>oder Idea for the website"]
+    advisory["Ein vertrauliches<br>Security Advisory"]
+    assistant(["Issue-Assistent:<br>erste Analyse und<br>Label des Bereichs"])
+
+    you --> chooser
+    chooser -- "zu einem Projekt" --> project
+    chooser -- "zur Website" --> website
+    chooser -- "eine Sicherheitslücke" --> advisory
+    project & website --> assistant
+
+    classDef bot fill:#526cfe2e,stroke:#526cfe,stroke-width:2px
+    classDef person fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+    classDef done fill:#16a34a2e,stroke:#16a34a,stroke-width:2px
+    class assistant bot
+    class you person
+    class project,website,advisory done
