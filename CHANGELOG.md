@@ -6,6 +6,13 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.12.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.11.0...v1.12.0) (2026-12-22)
+
+
+### Features
+
+* the cards say what each project does for you, and HomeDarts can be tried in the browser ([#369](https://github.com/Dennis-Otto/dennis-otto.github.io/issues/369)) ([11de85f](https://github.com/Dennis-Otto/dennis-otto.github.io/commit/11de85f2faa277afb5ef62dbfc0896433de081c6))
+
 ## [1.11.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.10.0...v1.11.0) (2026-12-14)
 
 ### Features
