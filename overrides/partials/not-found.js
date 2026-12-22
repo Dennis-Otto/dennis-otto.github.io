@@ -4,9 +4,10 @@
 // before, such as /ha-autodarts/images/hero.webp, to the same path in its folder now,
 // with its query and its fragment. It suggests the projects whose slug, or a folder
 // where their website lived before, is like the first part of every other path, such
-// as homedarts-for-autodarts for /autodarts/: the slug or a word of it starts with
-// that part, the part starts with the slug, or at most 3 letters differ (Levenshtein).
-// It leads only to addresses at https, and links only to those.
+// as homedarts-for-autodarts for /autodarts/: every word of that part starts a word of
+// the slug, such as those of /unified-search/, one of the two starts with the other
+// without their hyphens, such as /playerswitch/, or at most 3 letters differ
+// (Levenshtein). It leads only to addresses at https, and links only to those.
 //
 // Its data is the JSON in the element #not-found-data of the page, a script of the
 // type application/json, which the template writes from projects.toml with
@@ -78,11 +79,23 @@
     }
     return row[b.length];
   };
-  const like = (name) =>
-    [name, ...name.split("-")].some((word) => word.startsWith(wanted)) ||
-    wanted.startsWith(name)
+  // The words of the address, without the ending of a page, such as homedarts of
+  // /homedarts.html or paperless and sync of /paperless_sync/, the name of the app in
+  // Nextcloud; and both names without what stands between their words.
+  const words = wanted
+    .replace(/\.html?$/, "")
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  const joined = words.join("");
+  const like = (name) => {
+    const parts = name.split("-");
+    const whole = parts.join("");
+    return words.every((word) => parts.some((part) => part.startsWith(word))) ||
+      whole.startsWith(joined) ||
+      joined.startsWith(whole)
       ? 0
       : distance(wanted, name);
+  };
   const score = ({ slug, former }) => Math.min(...[slug, ...former].map(like));
   // A language names no project: /de/ is the folder of the German pages of this
   // website, and de begins dennis-otto-pager, the folder where the website of Repo
@@ -93,7 +106,7 @@
   const found = projects
     .filter(
       (project) =>
-        wanted.length > 1 && !languages.has(wanted) && score(project) <= 3,
+        joined.length > 1 && !languages.has(joined) && score(project) <= 3,
     )
     .sort((a, b) => score(a) - score(b));
   if (found.length === 0) {

@@ -159,6 +159,12 @@
   margin: 0.8rem 0 0.4rem;
 }
 
+/* The gap below the heading is its own margin alone: in the column of a card, that
+   of the text would add to it. */
+.md-typeset .projects .grid > .card > h3 + p {
+  margin-top: 0;
+}
+
 .md-typeset .projects .grid > .card > h3 a {
   color: inherit;
 }
@@ -180,6 +186,40 @@
   margin: 0;
   padding: 0.5em 0.8em;
   font-size: 0.7rem;
+}
+
+/* The one card of a group fills the row, where its picture would be blurred at three
+   times its size and push the groups below it off the screen. Where there is room, the
+   picture keeps the width that it has in a row of three, and the rest of the card
+   stands beside it, its facts and buttons at the foot. The picture reaches over every
+   row, of which the third takes the height that is left. */
+@media screen and (width >= 45em) {
+  .md-typeset .projects .grid > .card:only-child {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(16rem, 1fr) 2fr;
+    column-gap: 1.2rem;
+  }
+
+  .md-typeset .projects .grid > .card:only-child > * {
+    grid-column: 2;
+  }
+
+  .md-typeset .projects .grid > .card:only-child > p:first-child {
+    grid-row: 1 / span 7;
+    grid-column: 1;
+    align-self: start;
+    margin: 0;
+  }
+
+  .md-typeset .projects .grid > .card:only-child > p:first-child img {
+    border-bottom: 0;
+    border-radius: 0.1rem;
+  }
+
+  .md-typeset .projects .grid > .card:only-child > h3 {
+    margin-top: 0;
+  }
 }
 
 /* The sentence below the cards of a group. */
@@ -205,9 +245,10 @@
 
 /* What the project of a card works with, which the build reads from its latest
    release, on a line of its own right above the buttons, as an app store says it
-   beside its button to install. The icon hangs in front, so that a second line
+   beside its button to install, and where a reader can try the project without
+   installing it, below its text. The icon hangs in front, so that a second line
    starts below the text, not below the icon. */
-.md-typeset .projects .grid > .card > .project-requires {
+.md-typeset .projects .grid > .card > :is(.project-demo, .project-requires) {
   margin: 0;
   padding: 0.6rem 0 0 1.4em;
   font-size: 0.7rem;
@@ -215,11 +256,15 @@
   text-indent: -1.4em;
 }
 
+.md-typeset .projects .grid > .card > .project-demo {
+  padding-top: 0;
+}
+
 .md-typeset .projects .grid > .card > .project-facts:empty + .project-requires {
   padding-top: 0;
 }
 
-.md-typeset .project-requires .twemoji {
+.md-typeset :is(.project-demo, .project-requires) .twemoji {
   color: var(--md-default-fg-color--light);
 }
 
@@ -331,6 +376,11 @@
   box-shadow: inset -0.05rem 0 var(--md-typeset-table-color);
 }
 
+/* The line between two rows, which the theme draws above their other cells alone. */
+.md-typeset .trust th[scope="row"] {
+  border-top: 0.05rem solid var(--md-typeset-table-color);
+}
+
 /* On a phone or a narrow tablet, narrower than the table at its narrowest, the list
    has a single column and each project of the table a card of its own, with the
    label of every number beside its value, so that the page never scrolls sideways.
@@ -377,6 +427,7 @@
     display: block;
     position: static;
     padding: 0.6rem 0.8rem;
+    border-top: 0;
     box-shadow: none;
   }
 

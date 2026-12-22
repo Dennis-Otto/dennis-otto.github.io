@@ -160,8 +160,10 @@ BEST_PRACTICES_DATA = "https://www.bestpractices.dev/projects/{}.json"
 # The key of config.extra that keeps the levels for the build of each language.
 LEVEL = "best_practices"
 
-# The class of the line of a card with what its project works with.
+# The class of the line of a card with what its project works with, and that of the
+# line with the link to its demo.
 REQUIRES = "project-requires"
+DEMO = "project-demo"
 
 
 def bracketed(text: str) -> str:
@@ -226,6 +228,17 @@ def requirement(
     return f'<p class="{REQUIRES}" markdown>:{line.icon}: {label}</p>'
 
 
+def demo(project: Project, language: str) -> str:
+    """The Markdown of the line of the card of project that leads to its demo, in
+    language: its icon, and its label, which links the page where a reader tries the
+    project without installing it; or nothing for a project without one."""
+    link = project.demo
+    if link is None:
+        return ""
+    label = f"[{bracketed(link.label[language])}]({link.url[language]})"
+    return f'<p class="{DEMO}" markdown>:{link.icon}: {label}</p>'
+
+
 def card(
     project: Project,
     language: str,
@@ -237,10 +250,10 @@ def card(
     """The Markdown of the card of project: its picture, which loads as loading
     says, its heading with the slug as its anchor, with an anchor of its own for
     every folder of former, so that an address of the home page that led to the card
-    under an old slug still does, and with a link to its website, its summary, live,
-    the HTML of its live facts if it has them, requires, the line that says what it
-    works with if it has one, right above its first button and second, the button
-    that Catalog.second gives it."""
+    under an old slug still does, and with a link to its website, its summary, the
+    line that leads to its demo if it has one, live, the HTML of its live facts if it
+    has them, requires, the line that says what it works with if it has one, right
+    above its first button and second, the button that Catalog.second gives it."""
     buttons = [button(project.start, language, primary=True)]
     if second is not None:
         buttons.append(button(second, language))
@@ -253,7 +266,7 @@ def card(
     if project.picture is not None:
         parts.append(picture(project.picture, language, loading))
     parts += [heading, project.summary[language]]
-    parts += [part for part in (live, requires) if part]
+    parts += [part for part in (demo(project, language), live, requires) if part]
     parts += ["\n".join(buttons), "</div>"]
     return "\n\n".join(parts)
 
@@ -566,9 +579,10 @@ def readmes(catalog: Catalog) -> dict[str, str]:
 
 def table(catalog: Catalog, language: str) -> str:
     """The table of the README in language: every project with its repository, what
-    it does and what it works with in language, its first button and its website,
-    with the address of every language, that of language first. The link check of
-    the Markdown, which reads no TOML, so checks every address of projects.toml."""
+    it does and what it works with in language, its first button, with the link to
+    its demo if it has one, and its website, with the address of every language, that
+    of language first. The link check of the Markdown, which reads no TOML, so checks
+    every address of projects.toml."""
     headings = HEADINGS.get(language, HEADINGS["en"])
     rows = [
         f"| {' | '.join(headings)} |",
@@ -579,7 +593,11 @@ def table(catalog: Catalog, language: str) -> str:
         if project.repo is not None:
             repository = project.repo.partition("/")[2]
             name = f"[{repository}](https://github.com/{project.repo})"
-        start = links(project.start.label, project.start.url, language)
+        start = " · ".join(
+            links(link.label, link.url, language)
+            for link in (project.start, project.demo)
+            if link is not None
+        )
         website = "—"
         if project.docs is not None:
             shown = {

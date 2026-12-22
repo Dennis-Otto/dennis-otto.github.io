@@ -79,8 +79,7 @@ def drawings(catalog: Catalog, folder: Path, template: str, icons: Path | None) 
     the icon of the card from the folder icons of the theme.
 
     The page names the files by their names alone, since they are beside it, and
-    holds the name and the tagline of the project in the language of the picture,
-    the tagline without the name when it starts with it, as in a social preview, and
+    holds the name and the tagline of the project in the language of the picture and
     the place of the screenshot: hanging from the top for a drawing that hangs, and
     framed otherwise."""
     lines = []
@@ -103,13 +102,12 @@ def drawings(catalog: Catalog, folder: Path, template: str, icons: Path | None) 
         for language, screenshot in drawing.screenshot.items():
             base = f"{project.slug}.{language}"
             shot = f"{base}.screenshot{PurePosixPath(screenshot).suffix}"
-            name = project.name[language]
             page = folder / f"{base}.html"
             page.write_text(
                 Template(template).substitute(
                     lang=escape(language),
-                    name=escape(name),
-                    tagline=escape(project.tagline[language].removeprefix(f"{name}: ")),
+                    name=escape(project.name[language]),
+                    tagline=escape(project.tagline[language]),
                     accent=drawing.accent,
                     logo=mark,
                     screenshot=escape(shot),

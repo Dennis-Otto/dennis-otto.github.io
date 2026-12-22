@@ -58,7 +58,9 @@ SEPARATOR = " › "
 # start page in its first language. The search of Material ranks the matches of an
 # entry with a boost higher or lower: those of START_PAGES with START_BOOST, in every
 # language, those of the pages for maintainers and of every decision record with
-# LOW_BOOST, this website's own records too.
+# LOW_BOOST, this website's own records too, and so every page of a project in a
+# language that this website doesn't speak, such as nl/installation.html: a reader
+# here looks for the page in English or German, which each of them has beside it.
 START_PAGES = (
     "getting-started",
     "install",
@@ -326,7 +328,8 @@ def entries(
     the website, each text an excerpt, and the title of each page after the short
     name of its project in the language of the page. Titles and excerpts are plain
     text, escaped, since the search shows them as HTML. The entries of a page get the
-    boost of its name, and a decision record keeps the entry of its page alone. The
+    boost of its name, or LOW_BOOST in a language that the catalog has no texts in,
+    and a decision record keeps the entry of its page alone. The
     sections of a start page in the folder of a further language of the website,
     such as nl/faq.html, rank below those of the start pages of its first language.
 
@@ -340,13 +343,17 @@ def entries(
     others = further_folders(
         catalog, {doc["location"].partition("#")[0] for doc in docs}, languages
     )
+    foreign = tuple(
+        folder for folder in others if folder.rstrip("/") not in catalog.languages
+    )
     found: list[Entry] = []
     pages: set[str] = set()
     for doc in docs:
         location = doc["location"]
         page, section, _ = location.partition("#")
         title = escape(plain(doc["title"]), quote=False)
-        boost = {} if (value := boost_of(page)) is None else {"boost": value}
+        value = LOW_BOOST if page.startswith(foreign) else boost_of(page)
+        boost = {} if value is None else {"boost": value}
         if page not in pages:
             pages.add(page)
             name = escape(names[language_of(catalog, page)], quote=False)

@@ -32,8 +32,7 @@ TEMPLATE = "${lang}|${name}|${tagline}|${accent}|${logo}|${screenshot}|${place}"
 def test_the_hub_writes_the_page_of_every_picture_that_it_draws(
     tmp_path: Path,
 ) -> None:
-    # The tagline without the name, which the picture shows above it.
-    tagline = {"en": "The tool: a tool", "de": "Das Werkzeug: Ein <Werkzeug> & mehr"}
+    tagline = {"en": "A tool", "de": "Ein <Werkzeug> & mehr"}
     plain = entry("plain")
     board = without_repo(entry("board", image={"en": "b.png", "de": "de/b.png"}))
     catalog = hub.reader.read(catalog_data(drawn(tagline=tagline), plain, board))

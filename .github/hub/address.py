@@ -178,8 +178,8 @@ def llms_txt(
     the owner, its summary that of this website, and a section for every group of the
     home page, under its heading, lists its projects: each with its name, which links
     its website, and its tagline, and below it the first button of its card, the
-    project without a card that it names as its second, such as the dashboard, and
-    the guides of its website in found, by its slug, but the one that its first
+    link to its demo if it has one, the project without a card that it names as its
+    second, such as the dashboard, and the guides of its website in found, by its slug, but the one that its first
     button leads to already. A link names the page of every
     further language with an address of its own, and none leads to a decision
     record, which no guide is."""
@@ -209,6 +209,10 @@ def llms_txt(
                 llms_item(catalog, project.name, project.website, project.tagline),
                 llms_item(catalog, project.start.label, project.start.url, depth=1),
             ]
+            if project.demo is not None:
+                lines.append(
+                    llms_item(catalog, project.demo.label, project.demo.url, depth=1)
+                )
             # A project with a card of its own has its own item.
             if project.second is not None and projects[project.second].group is None:
                 second = projects[project.second]

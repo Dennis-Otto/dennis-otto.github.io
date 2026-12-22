@@ -201,12 +201,13 @@ PROJECT_KEYS = (
     "alt",
     "drawing",
     "start",
+    "demo",
     "docs",
     "former",
     "second",
 )
 # The keys that only a project with a card, and so with a group, has.
-CARD_KEYS = ("image", "alt", "drawing", "second")
+CARD_KEYS = ("image", "alt", "drawing", "demo", "second")
 # The keys of drawing, which the comments of projects.toml describe.
 DRAWING_KEYS = ("screenshot", "logo", "accent", "hangs")
 # The keys of [facts], the texts of the live facts in every language, which the
@@ -249,7 +250,8 @@ ROW_KEYS = ("label", "value")
 
 @dataclass(frozen=True)
 class Link:
-    """A button of a card: its icon, and its label and address in every language."""
+    """A button or a link of a card: its icon, and its label and address in every
+    language."""
 
     icon: str
     label: dict[str, str]
@@ -346,6 +348,8 @@ class Project:
     requires: dict[str, str] | Source | None = None
     # The folders of the address where its website lived before.
     former: tuple[str, ...] = ()
+    # The link of its card to a page where a reader tries it without installing it.
+    demo: Link | None = None
 
     @property
     def website(self) -> dict[str, str]:

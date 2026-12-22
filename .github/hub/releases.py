@@ -72,8 +72,8 @@ FEED_TYPE = "application/atom+xml"
 # the Releases page, with its title of FEED_TITLES in the language of the page, so
 # that a feed reader finds it at the address of either. Material asks the folder of
 # every alternate link of a head for its sitemap.xml, to keep a reader on the same
-# page as the language switches, and passes over a folder without one: the dashboard
-# has none, so that request ends with a 404 and changes nothing on the page. The link
+# page as the language switches: that of the dashboard, the sitemap of the website of
+# the blueprint, costs about 9 KB and changes nothing on the page. The link
 # names the feed by its whole address, FEED_ADDRESS: the link check of the website
 # resolves an address from the root against the build of this repository alone,
 # which has no dashboard, and fetches a whole one, which the dashboard answers.

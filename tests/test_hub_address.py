@@ -150,6 +150,23 @@ def test_llms_txt_maps_every_project_of_every_group_with_its_guides() -> None:
     )
 
 
+def test_llms_txt_links_the_demo_of_a_project_after_its_first_button() -> None:
+    demo = {
+        "icon": "material-play",
+        "label": {"en": "Try it", "de": "Ausprobieren"},
+        "url": {"en": "https://example.org/demo/", "de": "https://example.org/de/"},
+    }
+    catalog = hub.reader.read(catalog_data(entry(demo=demo)))
+
+    text = hub.address.llms_txt(catalog, SITE, None, {})
+
+    assert (
+        "  - [Install](https://example.org/install)\n"
+        "  - [Try it](https://example.org/demo/): In German: "
+        "[Ausprobieren](https://example.org/de/)\n"
+    ) in text
+
+
 def test_llms_txt_of_a_website_in_one_language_has_no_translations() -> None:
     catalog = dataclasses.replace(hub.reader.read(catalog_data()), languages=("en",))
 

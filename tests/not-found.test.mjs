@@ -212,6 +212,17 @@ test("a project is suggested for its slug, a word of it, a typo or an old folder
     ["/ha/", ["homedarts-for-autodarts"]],
     ["/dashbord/", ["dashboard"]],
     ["/issue-asistant/", ["issue-assistant"]],
+    // Words of a slug without the first, or without those between them.
+    ["/unified-search/", ["paperless-unified-search"]],
+    ["/paperless-search/", ["paperless-unified-search"]],
+    ["/homedarts-autodarts/", ["homedarts-for-autodarts"]],
+    // A slug without its hyphens, with other ones, or as the page of a folder.
+    ["/playerswitch/", ["player-switch-for-autodarts"]],
+    ["/home-darts/", ["homedarts-for-autodarts"]],
+    ["/homedartsforautodarts/", ["homedarts-for-autodarts"]],
+    ["/paperless_sync/", ["paperless-sync"]],
+    ["/repo-pager.html", ["repo-pager"]],
+    ["/homedarts.htm", ["homedarts-for-autodarts"]],
   ];
   const projects = new Map(PROJECTS.map((item) => [item.slug, item]));
   for (const [path, slugs] of cases) {
@@ -279,6 +290,10 @@ test("an address unlike every project suggests nothing", () => {
     "/de/",
     "/de/foo.html",
     "/en/",
+    "/de.html",
+    "/--/",
+    "/a-/",
+    "/über/",
     "/impressum.html",
   ]) {
     assert.deepEqual(suggestion(path), {}, path);

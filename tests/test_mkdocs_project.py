@@ -65,7 +65,7 @@ def test_check_shows_a_table_edited_by_hand_and_the_command_that_fixes_it(
         "-| [homedarts-for-autodarts]"
         "(https://github.com/Dennis-Otto/homedarts-for-autodarts) | "
     ) in output.out
-    tagline = "HomeDarts for Autodarts: Autodarts boards in Home Assistant, für Dart"
+    tagline = "Autodarts boards in Home Assistant, für Dart"
     assert f"| {tagline} |" in output.out
     assert output.err == (
         "README.md differs from projects.toml; write its table with\n"
@@ -184,7 +184,8 @@ def test_a_missing_german_text_fails_the_check(
     repository(tmp_path)
     catalog = tmp_path / "projects.toml"
     text = catalog.read_text(encoding="utf-8")
-    start = text.index('summary.de = "Die OCR')
+    project = text.index('slug = "paperless-unified-search"')
+    start = text.index("summary.de = ", project)
     removed = text[:start] + text[text.index("\n", start) + 1 :]
     catalog.write_text(removed, encoding="utf-8", newline="\n")
 

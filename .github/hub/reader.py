@@ -160,7 +160,8 @@ class Reader:
         }
 
     def link(self, value: object, owner: str, key: str, *, url: bool = True) -> Link:
-        """value as a button: its icon, its label and, if url, its address."""
+        """value as a button or a link: its icon, its label and, if url, its
+        address."""
         known = ("icon", "label", "url") if url else ("icon", "label")
         table = self.table(value, owner, key, known)
         if table is None:
@@ -441,8 +442,17 @@ class Reader:
         if "short" in table:
             short = self.texts(table["short"], owner, "short")
         tagline = self.texts(table.get("tagline"), owner, "tagline")
+        for language, text in tagline.items():
+            # Every list has the tagline after the name, which would say it twice.
+            if text and text.startswith(f"{name.get(language)}: "):
+                self.problem(
+                    owner,
+                    join("tagline", language),
+                    "must not start with the name of the project, after which every "
+                    f"list shows it, not {text!r}",
+                )
         summary = self.texts(table.get("summary"), owner, "summary")
-        image = second = None
+        image = second = demo = None
         if group is not None:
             src = self.urls(table.get("image"), owner, "image", IMAGE, "picture")
             # The languages whose picture the hub draws, where the social preview of
@@ -464,6 +474,8 @@ class Reader:
                         )
             drawing = self.drawing(table, owner, languages)
             image = Picture(src, self.texts(table.get("alt"), owner, "alt"), drawing)
+            if "demo" in table:
+                demo = self.link(table["demo"], owner, "demo")
             if "second" in table:
                 second = self.text(table["second"], owner, "second", SLUG)
         start = self.link(table.get("start"), owner, "start")
@@ -493,6 +505,7 @@ class Reader:
             asset=asset,
             requires=requires,
             former=former,
+            demo=demo,
         )
 
     def group(self, value: object, number: int) -> Group | None:
