@@ -1,5 +1,5 @@
 name: Problem with the website
-description: A broken link, a wrong text or a page that looks wrong on the home page of dennis-otto.github.io, its security page or its decision records.
+description: A broken link, a wrong text or a page that looks wrong on dennis-otto.github.io itself, such as its home page, Releases, Trust or About.
 labels: [bug, needs-triage]
 body:
   - type: markdown
@@ -31,6 +31,7 @@ body:
       label: Area
       options:
         - Home page
+        - Releases, Roadmap or the search
         - Trust, About, security page or decision records
         - German pages
         - Design, dark mode or layout on phones
@@ -58,7 +59,7 @@ body:
     attributes:
       label: Checklist
       options:
-        - label: The problem is on the home page, the security page or a decision record, not in a project or its documentation under `dennis-otto.github.io/<project>/`.
+        - label: The problem is on a page of this website itself, such as the home page, Releases, Trust or About, not in a project or its documentation under `dennis-otto.github.io/<project>/`.
           required: true
         - label: I searched the existing issues and did not find this problem.
           required: true

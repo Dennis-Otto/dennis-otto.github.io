@@ -18,6 +18,10 @@
 //   live facts     The cards of the home page and the table of the Trust page show
 //                  the release of each project from the data of the dashboard,
 //                  which docs/javascripts/projects.js writes into them.
+//   cards          Every card of the home page shows its picture no larger than its
+//                  pixels, also the one card of a group, and its buttons on one line,
+//                  in English and German: docs/stylesheets/extra.css and the length of
+//                  the labels in projects.toml.
 //   language       The language switch of the home page leads to the German one.
 //   path           The home page shows no path above its hero, in English and German,
 //                  and the path of the other pages starts with the name of the
@@ -581,6 +585,51 @@ async function ownServer(page, hub) {
   );
 }
 
+/** Every card shows a sharp picture and its buttons side by side. */
+async function cards(page, hub) {
+  for (const language of ["", "de/"]) {
+    const address = `${hub.address}${language}`;
+    await must(page.goto(address), `The page ${address} doesn't load`);
+    const { count, broken } = await page.evaluate(() => {
+      const found = [...document.querySelectorAll(".projects .card")];
+      return {
+        count: found.length,
+        broken: found.flatMap((card) => {
+          const { id } = card.querySelector("h3");
+          const problems = [];
+          for (const picture of card.querySelectorAll("img[width]")) {
+            const own = Number(picture.getAttribute("width"));
+            const shown = Math.round(picture.getBoundingClientRect().width);
+            if (shown > own) {
+              problems.push(
+                `the picture of ${id}, ${own} pixels wide, is stretched to ${shown}`,
+              );
+            }
+          }
+          const lines = new Set(
+            [
+              ...card.querySelectorAll(":scope > p:last-child > .md-button"),
+            ].map((button) => Math.round(button.getBoundingClientRect().top)),
+          );
+          if (lines.size > 1) {
+            problems.push(`the buttons of ${id} stand on ${lines.size} lines`);
+          }
+          return problems;
+        }),
+      };
+    });
+    expect(
+      count > 0,
+      `${address} has no card of a project: cards() of .github/hub/render.py writes them.`,
+    );
+    expect(
+      broken.length === 0,
+      `On ${address}, ${broken.join(", and ")}: docs/stylesheets/extra.css lays the cards out, ` +
+        "and projects.toml has the labels of their buttons.",
+    );
+  }
+}
+
 export const SCENARIOS = [
   { id: "search", title: "The search finds a project website", run: search },
   {
@@ -597,6 +646,11 @@ export const SCENARIOS = [
     id: "live-facts",
     title: "The live facts fill the cards and the Trust table",
     run: liveFacts,
+  },
+  {
+    id: "cards",
+    title: "The cards show sharp pictures and their buttons on one line",
+    run: cards,
   },
   {
     id: "language",

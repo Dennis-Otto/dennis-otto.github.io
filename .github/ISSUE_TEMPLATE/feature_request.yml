@@ -21,6 +21,7 @@ body:
       label: Area
       options:
         - Home page
+        - Releases, Roadmap or the search
         - Trust, About, security page or decision records
         - German pages
         - Design, dark mode or layout on phones

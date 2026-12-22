@@ -795,6 +795,32 @@ def test_a_start_page_ranks_lower_in_a_further_language_of_its_website() -> None
     ]
 
 
+def test_a_page_in_a_language_that_the_website_lacks_ranks_below_its_original() -> None:
+    # Such as the Dutch installation of HomeDarts, which stood above the English one
+    # in the search of the English pages.
+    docs = [
+        section("installation.html", "Installation"),
+        section("de/installation.html", "Installation"),
+        section("nl/installation.html", "Installatie"),
+        section("nl/installation.html#update", "Bijwerken"),
+        section("nl/games.html", "Spellen"),
+        section("games.html", "Games"),
+    ]
+
+    found = hub.search.entries(
+        hub.reader.read(catalog_data()), project_website(), docs, ["en", "de", "nl"]
+    )
+
+    assert [(doc["location"], doc.get("boost")) for _, doc in found] == [
+        ("tool/installation.html", 2),
+        ("tool/de/installation.html", 2),
+        ("tool/nl/installation.html", 0.5),
+        ("tool/nl/installation.html#update", 0.5),
+        ("tool/nl/games.html", 0.5),
+        ("tool/games.html", None),
+    ]
+
+
 def test_a_start_page_in_five_languages_leaves_a_small_website_its_help(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

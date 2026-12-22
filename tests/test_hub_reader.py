@@ -159,7 +159,7 @@ def test_every_problem_of_the_catalog_is_named_at_once() -> None:
         "requirements, group, project.",
         "one: sumary is unknown; known are slug, repo, license, platform, "
         "bestpractices, asset, requires, group, icon, name, short, tagline, summary, "
-        "image, alt, drawing, start, docs, former, second.",
+        "image, alt, drawing, start, demo, docs, former, second.",
         "one: icon must be an icon of Material for MkDocs, such as material-download,"
         " not 'Material Tools'.",
         "one: name needs a text in every language: name.en, name.de.",
@@ -676,14 +676,46 @@ def test_a_drawing_has_a_screenshot_for_each_language_that_it_draws_alone() -> N
     ]
 
 
-def test_picture_and_second_are_for_a_project_with_a_group() -> None:
+def test_a_tagline_does_not_repeat_the_name_that_stands_before_it() -> None:
+    # The table of the README, llms.txt and the 404 page have it after the name.
+    tagline = {"en": "The tool: a tool", "de": "Das Werkzeug für alles"}
+
+    assert problems(catalog_data(entry(tagline=tagline))) == [
+        "tool: tagline.en must not start with the name of the project, after which "
+        "every list shows it, not 'The tool: a tool'."
+    ]
+
+
+def test_a_demo_is_a_link_with_an_icon_a_label_and_an_address() -> None:
+    demo: dict[str, Any] = {
+        "icon": "material-play",
+        "label": {"en": "Try it", "de": "Ausprobieren"},
+        "url": {"en": "https://example.org/demo/", "de": "https://example.org/de/"},
+    }
+
+    project = hub.reader.read(catalog_data(entry(demo=demo))).projects[0]
+
+    assert project.demo == hub.catalog.Link(demo["icon"], demo["label"], demo["url"])
+    assert hub.reader.read(catalog_data()).projects[0].demo is None
+    assert problems(catalog_data(entry(demo={"icon": "Play"}))) == [
+        "tool: demo.icon must be an icon of Material for MkDocs, such as "
+        "material-download, not 'Play'.",
+        "tool: demo.label needs a text in every language: demo.label.en, "
+        "demo.label.de.",
+        "tool: demo.url is missing.",
+    ]
+
+
+def test_picture_demo_and_second_are_for_a_project_with_a_group() -> None:
     project = entry()
     del project["group"]
+    project["demo"] = project["start"]
     project["second"] = "tool"
 
     assert problems(catalog_data(project, entry("other"))) == [
         "tool: image is for a project with a group.",
         "tool: alt is for a project with a group.",
+        "tool: demo is for a project with a group.",
         "tool: second is for a project with a group.",
         "tool is on no card of the home page: give it a group, or name it as the "
         "second of a project with one.",
@@ -926,11 +958,11 @@ def test_every_problem_of_the_texts_of_the_trust_page_is_named() -> None:
 
 # The buttons of the real catalog.
 
-# The service behind each host that a button of a card may leave the website for,
+# The service behind each host that a button or the demo of a card may lead to,
 # by its name on the privacy part of docs/security.md and its German twin. The
 # website itself, where the documentation of a project is, is no other service.
 SERVICES = {
-    "my.home-assistant.io": "HACS",
+    "my.home-assistant.io": "Marketplace",
     "apps.nextcloud.com": "Nextcloud App Store",
     "chromewebstore.google.com": "Chrome Web Store",
     "github.com": "GitHub",
@@ -954,7 +986,9 @@ def test_the_privacy_part_names_every_service_that_a_button_leads_to(
     hosts = {
         urlsplit(url).netloc
         for project in hub.reader.load(ROOT).projects
-        for url in project.start.url.values()
+        for link in (project.start, project.demo)
+        if link is not None
+        for url in link.url.values()
     } - {urlsplit(SITE).netloc}
 
     # A button that leads to a new service needs its name in SERVICES and in the

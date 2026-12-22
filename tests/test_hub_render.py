@@ -67,6 +67,44 @@ def test_a_card_keeps_the_anchor_of_every_folder_where_its_website_lived() -> No
     ) in card.split("\n\n")
 
 
+# The demo of a project, with an address for each language.
+DEMO = {
+    "icon": "material-play",
+    "label": {"en": "Try [it]", "de": "Ausprobieren"},
+    "url": {"en": "https://example.org/demo/", "de": "https://example.org/de/demo/"},
+}
+
+
+def test_a_card_leads_to_the_demo_of_its_project_below_its_text() -> None:
+    catalog = hub.reader.read(catalog_data(entry(demo=DEMO)))
+    project = catalog.projects[0]
+
+    def lines(language: str) -> list[str]:
+        card = hub.render.card(project, language, None, "<the facts>", "<works with>")
+        return card.split("\n\n")[3:6]
+
+    assert lines("de") == [
+        "Es tut Dinge.",
+        '<p class="project-demo" markdown>:material-play: '
+        "[Ausprobieren](https://example.org/de/demo/)</p>",
+        "<the facts>",
+    ]
+    assert lines("en")[1] == (
+        '<p class="project-demo" markdown>:material-play: '
+        "[Try \\[it\\]](https://example.org/demo/)</p>"
+    )
+
+
+def test_the_table_of_the_readme_links_the_demo_after_the_first_button() -> None:
+    catalog = hub.reader.read(catalog_data(entry(demo=DEMO)))
+
+    assert (
+        "| [Installieren](https://example.org/install) · "
+        "[Ausprobieren](https://example.org/de/demo/) · "
+        "[Try [it]](https://example.org/demo/) |"
+    ) in hub.render.table(catalog, "de")
+
+
 def test_a_card_without_a_second_button_has_one_button() -> None:
     project = entry()
     del project["docs"]
