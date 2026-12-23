@@ -222,6 +222,8 @@ FACT_KEYS = (
     "github",
     "releases",
     "feed",
+    "changes",
+    "notes",
     "maintenance",
 )
 VALUED = (
@@ -233,6 +235,7 @@ VALUED = (
     "bestpractices",
     "releases",
     "feed",
+    "changes",
 )
 SCRIPT = ("label", "released", "coverage", "mutation", "scorecard", "answer", "github")
 # The keys of [trust], the texts of the guarantees of the Trust page in every

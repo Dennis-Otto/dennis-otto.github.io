@@ -53,8 +53,8 @@ or of a desktop, by its title: *The search finds a project website*, *The old ad
 lead to the new folder*, *The 404 page suggests a project*, *The live facts fill the
 cards and the Trust table*, *The hero leads to every group on the first screen*, *The
 cards show sharp pictures and their buttons on one
-line*, *The language switch leads to the German home page*, *The path names the website
-first and no page twice*, *Reading a page asks no other server* or *The browser keeps
+line*, *The language switch leads to the German home page*, *The Releases page opens the
+notes that an address names*, *The path names the website first and no page twice*, *Reading a page asks no other server* or *The browser keeps
 only what the security page names*. Its
 line says what broke and which file does it, and on a pull request the artifact
 *website* of the run keeps a screenshot and a trace of each failure in `.e2e/`. When

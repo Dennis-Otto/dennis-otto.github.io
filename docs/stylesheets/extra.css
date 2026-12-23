@@ -446,6 +446,61 @@
   font-size: 0.7rem;
 }
 
+/* The notes of a release, folded behind their headline and the number of their
+   changes: a line to tap across the column, as large a target as a button, with an
+   arrow that turns as it opens. Material draws every details as an admonition with a
+   frame and an icon, which this undoes. */
+.md-typeset .release-meta:has(+ .release-fold) {
+  margin-bottom: 0.2rem;
+}
+
+.md-typeset .release-fold {
+  margin: 0 0 1.2rem;
+  padding: 0;
+  border: 0.05rem solid var(--md-default-fg-color--lightest);
+  border-radius: 0.2rem;
+  background: none;
+  box-shadow: none;
+  font-size: inherit;
+}
+
+.md-typeset .release-fold > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  min-height: 2.2rem;
+  margin: 0;
+  padding: 0.5rem 2.2rem 0.5rem 0.8rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  font-weight: 400;
+}
+
+.md-typeset .release-fold > summary::before {
+  display: none;
+}
+
+.md-typeset .release-fold > summary::after {
+  top: 0.6rem;
+  right: 0.6rem;
+}
+
+.md-typeset .release-fold > summary:hover {
+  background: var(--md-default-fg-color--lightest);
+}
+
+.md-typeset .release-fold__count {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.7rem;
+}
+
+.md-typeset .release-fold > .release-notes {
+  padding: 0 0.8rem 0.2rem;
+  border-top: 0.05rem solid var(--md-default-fg-color--lightest);
+}
+
 /* The guarantees that every project of the Trust page shares, which
    .github/mkdocs_project.py makes from projects.toml: each label and its value on a
    line of their own, the labels in a column; on a phone, the value below its

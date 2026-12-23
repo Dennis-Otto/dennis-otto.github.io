@@ -446,8 +446,10 @@ def test_the_home_page_names_the_website_its_owner_and_the_projects() -> None:
         ],
     }
     assert projects["@type"] == "ItemList"
+    assert (projects["@id"], projects["name"]) == (f"{SITE}#projects", "Projects")
     assert projects["numberOfItems"] == 8
     elements = projects["itemListElement"]
+    assert {element["@type"] for element in elements} == {"ListItem"}
     assert [element["position"] for element in elements] == [1, 2, 3, 4, 5, 6, 7, 8]
     items = [element["item"] for element in elements]
     assert {item["@type"] for item in items} == {"SoftwareSourceCode"}
