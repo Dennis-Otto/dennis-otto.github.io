@@ -232,7 +232,7 @@ def test_the_entries_of_a_website_go_into_its_folder_under_its_name() -> None:
                 "location": "tool/changelog.html",
                 "title": "Tool &amp; Co › Changelog",
                 "text": "",
-                "boost": 0.5,
+                "boost": 0.0003,
             },
         ),
         (
@@ -241,7 +241,7 @@ def test_the_entries_of_a_website_go_into_its_folder_under_its_name() -> None:
                 "location": "tool/changelog.html#100",
                 "title": "1.0.0",
                 "text": "<p>The first release.</p>",
-                "boost": 0.5,
+                "boost": 0.0003,
             },
         ),
         # A decision record keeps its page and none of its sections.
@@ -251,7 +251,7 @@ def test_the_entries_of_a_website_go_into_its_folder_under_its_name() -> None:
                 "location": "tool/decisions/0001-one-search.html",
                 "title": "Tool &amp; Co › 1. One search",
                 "text": "",
-                "boost": 0.5,
+                "boost": 0.0003,
             },
         ),
         # A page in German has the German name. The page that the index lists
@@ -324,7 +324,7 @@ def test_the_entries_of_a_website_go_into_its_folder_under_its_name() -> None:
                 "location": "tool/de/decisions/0001-one-search.html",
                 "title": "Werkzeug › Kontext",
                 "text": "",
-                "boost": 0.5,
+                "boost": 0.0003,
             },
         ),
     ]
@@ -410,14 +410,14 @@ def test_the_name_of_a_page_ranks_its_sections(page: str, rank: str | None) -> N
     [
         ("installation.html#hacs", 2),
         ("de/faq.html", 2),
-        ("changelog.html#100", 0.5),
-        ("decisions/0001-one-search.html", 0.5),
+        ("changelog.html#100", 0.0003),
+        ("decisions/0001-one-search.html", 0.0003),
         ("games.html#cricket", None),
         ("index.html", None),
         ("guide/index.html", 2),
         ("help.html#renewal-failing", 2),
         ("de/setup.html", 2),
-        ("changelog/index.html#100", 0.5),
+        ("changelog/index.html#100", 0.0003),
     ],
 )
 def test_the_name_of_a_page_boosts_its_entries(
@@ -841,9 +841,9 @@ def test_a_page_in_a_language_that_the_website_lacks_ranks_below_its_original() 
     assert [(doc["location"], doc.get("boost")) for _, doc in found] == [
         ("tool/installation.html", 2),
         ("tool/de/installation.html", 2),
-        ("tool/nl/installation.html", 0.5),
-        ("tool/nl/installation.html#update", 0.5),
-        ("tool/nl/games.html", 0.5),
+        ("tool/nl/installation.html", 0.0003),
+        ("tool/nl/installation.html#update", 0.0003),
+        ("tool/nl/games.html", 0.0003),
         ("tool/games.html", None),
     ]
 
@@ -1184,8 +1184,8 @@ def test_the_decision_records_of_the_website_rank_low_as_those_of_the_projects(
     docs = json.loads(path.read_text(encoding="utf-8"))["docs"]
     assert [(doc["location"], doc.get("boost")) for doc in docs] == [
         ("index.html", None),
-        (record, 0.5),
-        (f"de/{record}#context", 0.5),
+        (record, 0.0003),
+        (f"de/{record}#context", 0.0003),
         ("decisions/index.html", 3),
     ]
 
