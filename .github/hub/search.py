@@ -61,7 +61,10 @@ SEPARATOR = " › "
 # language, those of the pages for maintainers and of every decision record with
 # LOW_BOOST, this website's own records too, and so every page of a project in a
 # language that this website doesn't speak, such as nl/installation.html: a reader
-# here looks for the page in English or German, which each of them has beside it.
+# here looks for the page in English or German, which each of them has beside it. A word
+# in a title counts a thousand times one in a text, so LOW_BOOST is below a thousandth:
+# with a half, "checkout" found two decision records with the word in their title before
+# the guide to a game of darts, whose text has it.
 START_PAGES = (
     "getting-started",
     "install",
@@ -79,7 +82,7 @@ MAINTAINER_PAGES = frozenset(
 )
 DECISIONS = "decisions"
 START_BOOST = 2
-LOW_BOOST = 0.5
+LOW_BOOST = 0.0003
 # The elements of HTML that a line of text ends at, where the excerpt of a section
 # puts a space between their texts, and that of a block of code, which it leaves out.
 BLOCKS = frozenset(
