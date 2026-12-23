@@ -42,7 +42,7 @@ def test_a_card_has_a_picture_a_heading_with_an_anchor_and_both_buttons() -> Non
         [
             '<div class="card" markdown>',
             "![Das Werkzeug bei der Arbeit](images/projects/tool.webp)"
-            '{ width="640" height="320" loading="lazy" .off-glb }',
+            '{ width="1120" height="630" loading="lazy" .off-glb }',
             "### :material-tools:{ .lg .middle } "
             "[Das Werkzeug](https://dennis-otto.github.io/tool/de/) { #tool }",
             "Es tut Dinge.",
@@ -147,7 +147,7 @@ def test_the_pictures_of_the_first_group_load_at_once_the_first_before_all() -> 
 
     # Each says how it loads, so that the hook of the blueprint that makes every
     # picture of a page but its first wait leaves it as it is.
-    assert re.findall(r'\{ width="640" height="320" (.*?) \.off-glb \}', markdown) == [
+    assert re.findall(r'\{ width="1120" height="630" (.*?) \.off-glb \}', markdown) == [
         'loading="eager" fetchpriority="high"',
         'loading="eager"',
         'loading="lazy"',
@@ -183,7 +183,7 @@ def test_a_card_escapes_brackets_in_its_texts() -> None:
     assert r"[Das \\ Werkzeug](" in german
 
 
-def test_a_group_has_its_heading_its_cards_and_its_note() -> None:
+def test_a_group_has_its_heading_its_note_and_its_cards() -> None:
     note = {"en": "They work together.", "de": "Sie arbeiten zusammen."}
     data = catalog_data(entry("one"), entry("two"))
     data["group"][0]["note"] = note
@@ -193,16 +193,28 @@ def test_a_group_has_its_heading_its_cards_and_its_note() -> None:
 
     assert section.startswith(
         "## Werkzeuge { #tools }\n\n"
+        '<p class="note" markdown>Sie arbeiten zusammen.</p>\n\n'
         '<div class="grid" markdown>\n\n<div class="card" markdown>'
     )
-    assert section.endswith(
-        '</div>\n\n</div>\n\n<p class="note" markdown>Sie arbeiten zusammen.</p>'
-    )
+    assert section.endswith("</div>\n\n</div>")
     assert section.count('<div class="card" markdown>') == 2
     assert section.index("{ #one }") < section.index("{ #two }")
 
 
-def test_the_groups_stand_in_the_part_of_the_page_that_the_hero_leads_to() -> None:
+def test_the_heading_of_a_group_keeps_the_anchors_that_it_had_before() -> None:
+    # An address such as /#home-and-archive, which the group had before it was split.
+    data = catalog_data(entry("one"))
+    data["group"][0]["former"] = ["old", "older"]
+    catalog = hub.reader.read(data)
+
+    section = hub.render.section(catalog, catalog.groups[0], "en")
+
+    assert section.startswith(
+        '## <span id="old"></span><span id="older"></span>Tools { #tools }\n\n'
+    )
+
+
+def test_the_groups_stand_in_one_part_of_the_page_for_the_script() -> None:
     data = catalog_data(entry("one"), entry("two", group="more"))
     data["group"].append(group_data("more"))
     catalog = hub.reader.read(data)
@@ -229,9 +241,10 @@ def test_both_languages_show_the_same_projects_in_the_same_groups() -> None:
         english
         == german
         == [
-            "home-and-archive",
+            "darts",
             "homedarts-for-autodarts",
             "player-switch-for-autodarts",
+            "documents",
             "paperless-sync",
             "paperless-unified-search",
             "workshop",

@@ -15,7 +15,7 @@
 <a href="https://dennis-otto.github.io/de/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/website-dark.de.webp">
-    <img src="docs/images/website-light.de.webp" alt="Die deutsche Startseite von dennis-otto.github.io: ein dunkelblauer Kopfbereich mit dem Monogramm DO, dem Namen Dennis Otto, drei Sätzen über die Projekte, deren letzter sagt, dass die Suche oben die Seiten aller Projekte findet, und den Buttons Zu den Projekten und Unterstützen, darunter die erste Gruppe der Projekte, Für das smarte Zuhause und das Dokumentenarchiv, mit den Karten von HomeDarts for Autodarts, Player Switch for Autodarts und Paperless Sync, jede mit einem deutschen Bild des Projekts; die Karte von Paperless Unified Search folgt darunter, außerhalb des Bildes.">
+    <img src="docs/images/website-light.de.webp" alt="Die deutsche Startseite von dennis-otto.github.io: ein dunkelblauer Kopfbereich mit dem Monogramm DO und dem Namen Dennis Otto, der Überschrift Open-Source-Apps für Home Assistant, Nextcloud, Paperless-ngx und xTool und einem Satz über die Projekte, daneben die Frage Was hast du? mit einem Link zu den Projekten für jede Antwort: Ein Autodarts-Board, Paperless-ngx und Nextcloud, Ein xTool X1, O1 oder C1 und Repositorys auf GitHub. Darunter die erste Gruppe der Projekte, Darts spielen mit einem Autodarts-Board, mit den Bildern der Karten von HomeDarts for Autodarts, einer Anzeige der Punkte neben einer Dartscheibe, und von Player Switch for Autodarts, einer Kachel für jede Person.">
   </picture>
 </a>
 
@@ -52,7 +52,8 @@ Wie sie zusammengehören: Die Werkzeuge für Maintainer machen und pflegen jedes
 
 ## Was die Website kann
 
-- **Sie findet die Seiten aller Projekte.** Das Suchfeld oben durchsucht auch die Website jedes Projekts: *Cricket* findet die Spiele von HomeDarts for Autodarts und *archive account* die Anleitung von Paperless Sync.
+- **Sie findet die Seiten aller Projekte.** Das Suchfeld oben durchsucht auch die Website jedes Projekts: *Cricket* findet die Spiele von HomeDarts for Autodarts, *archive account* die Anleitung von Paperless Sync und *dashboard* den Stand aller Repositorys.
+- **Sie fragt, was du hast.** Ein Autodarts-Board, Paperless-ngx mit Nextcloud, eine xTool-Maschine oder Repositorys auf GitHub: Jede Antwort führt zu den Projekten dafür, mit einem Bild jedes Produkts.
 - **Sie hält sich selbst aktuell.** Jede Karte zeigt das neueste Release ihres Projekts, womit es funktioniert und die Zahlen seiner Qualität, und die Seite [Neuigkeiten](https://dennis-otto.github.io/de/releases.html) die Notizen der letzten Releases, mit einem Feed für den Feedreader.
 - **Sie zeigt, wie du ein Release selbst prüfst.** Die Seite [Vertrauen](https://dennis-otto.github.io/de/trust.html) nennt die Garantien, die jedes Projekt gibt, und die Befehle, die sie prüfen.
 - **Sie achtet deine Privatsphäre.** Sie setzt kein Cookie und verfolgt niemanden, und eine Seite zu lesen fragt keinen anderen Server, wie die [Sicherheitsseite](https://dennis-otto.github.io/de/security.html) beschreibt.
@@ -75,7 +76,7 @@ python3 -I .github/mkdocs_project.py --write
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/diagrams/one-list-of-the-projects.de.dark.svg">
-  <img src="docs/images/diagrams/one-list-of-the-projects.de.svg" alt="Eine Liste der Projekte: projects.toml nennt jedes Projekt einmal. Während MkDocs die Website baut, machen die Hooks der Website daraus die Gruppen und Karten der englischen und der deutschen Startseite, die strukturierten Daten der Startseite, die 404-Seite der ganzen Adresse sowie robots.txt, security.txt und llms.txt. Mit --write machen sie daraus die Tabellen von README.md auf Englisch und README.de.md auf Deutsch, und scripts/check.sh prüft mit --check, dass beide aktuell sind. Mit --pictures listen sie die Bilder der Karten, die scripts/project-pictures.sh aus der Social Preview jedes Repositorys macht.">
+  <img src="docs/images/diagrams/one-list-of-the-projects.de.svg" alt="Eine Liste der Projekte: projects.toml nennt jedes Projekt einmal. Während MkDocs die Website baut, machen die Hooks der Website daraus die Gruppen und Karten der englischen und der deutschen Startseite, die strukturierten Daten der Startseite, die 404-Seite der ganzen Adresse sowie robots.txt, security.txt und llms.txt. Mit --write machen sie daraus die Tabellen von README.md auf Englisch und README.de.md auf Deutsch, und scripts/check.sh prüft mit --check, dass beide aktuell sind. Mit --drawings schreiben sie die Seite für das Bild jeder Karte, das scripts/project-pictures.sh mit einem Bildschirmfoto ihres Repositorys zeichnet.">
 </picture>
 
 Um den Rest kümmern sich Bots. Jeden Montag vergleicht der Katalog-Bot die Liste mit GitHub und den Websites der Projekte, und jeden Tag wacht er über das, wovon die veröffentlichte Website abhängt; der Screenshot-Bot erneuert die Bilder der Karten und dieser README.

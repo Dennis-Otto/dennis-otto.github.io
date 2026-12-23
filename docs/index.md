@@ -17,23 +17,15 @@ hide:
   - footer
   - path
 hero:
-  lead: "Open-source projects for the smart home, the document archive, the workshop and the work on GitHub. Each one comes with tests, signed releases, security checks and bots that look after it, and each has a website of its own. The search at the top finds the pages of all of them."
-  projects: See the projects
-  sponsor: Sponsor
+  heading: Open-source apps for Home Assistant, Nextcloud, Paperless-ngx and xTool
+  lead: "Free projects that connect what you already use at home, in the workshop and on GitHub, each with a guide of its own."
+  have: What do you have?
+  search: "Looking for one thing? The search at the top finds the pages of every project."
 ---
 
 <!-- The groups of the projects with their cards come from projects.toml: .github/mkdocs_project.py puts them in place of the marker below while MkDocs builds the website. -->
 
 <!-- projects -->
-
-## How they belong together { #together }
-
-<!-- The source of the picture is docs/diagrams/how-the-projects-belong-together.mmd, which the About page shows as well. -->
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/how-the-projects-belong-together.dark.svg">
-  <img src="images/diagrams/how-the-projects-belong-together.svg" alt="How the projects belong together: The tools for maintainers are on top. Repo Blueprint makes every repository, also those of the issue assistant and of Repo Pager, and brings each of its releases to all of them; the issue assistant triages the issues of every repository, Repo Pager reports what needs its maintainer, such as a failed run, and the repository dashboard shows the state of each. Below them are the apps, each with what it connects to. HomeDarts for Autodarts brings an Autodarts board into Home Assistant, and Player Switch for Autodarts switches the players of a shared board in the browser. Paperless Sync brings the documents of Paperless-ngx into Nextcloud as an archive, and Paperless Unified Search brings the search of Paperless-ngx into that of Nextcloud, where a result opens the file that Paperless Sync brought. Promptline lets Claude Code or Codex draw a design for an xTool X1 laser, O1 printer or C1 cutter, checks it and builds it in 3D, and hands it to xTool Studio, which runs the machine.">
-</picture>
 
 ## What's new { #whats-new }
 
@@ -41,8 +33,29 @@ hero:
 
 <!-- releases -->
 
-[All releases](releases.md) has the notes of the latest releases of every project. The [dashboard](https://dennis-otto.github.io/repo-blueprint/dashboard/) shows the latest release of every project with the state of its checks and the numbers of its tests, and the [feed of all releases](https://dennis-otto.github.io/repo-blueprint/dashboard/releases.atom) brings each new one into a feed reader.
+[All releases](releases.md) has the notes of the latest releases of every project, the [dashboard](https://dennis-otto.github.io/repo-blueprint/dashboard/) the state of its checks and the numbers of its tests, and the [feed of all releases](https://dennis-otto.github.io/repo-blueprint/dashboard/releases.atom) brings each new one into a feed reader.
+
+## How they belong together { #together }
+
+<!-- What each project connects, in the words of the page; docs/about.md has the map of all of them as a picture. -->
+
+<ul class="hub-map">
+<li><p><span><strong>Autodarts board</strong></span> <span><a href="#homedarts-for-autodarts"><strong>HomeDarts</strong></a></span> <span><strong>Home Assistant</strong></span></p><p>HomeDarts brings the board into Home Assistant, and <a href="#player-switch-for-autodarts">Player Switch</a> changes who plays at its display.</p></li>
+<li><p><span><strong>Paperless-ngx</strong></span> <span><a href="#paperless-sync"><strong>Paperless Sync</strong></a></span> <span><strong>Nextcloud</strong></span></p><p>Paperless Sync keeps every document as a file, and <a href="#paperless-unified-search">Paperless Unified Search</a> finds it by the words inside it and opens that file.</p></li>
+<li><p><span><strong>Claude Code or Codex</strong></span> <span><a href="#promptline"><strong>Promptline</strong></a></span> <span><strong>xTool Studio</strong></span></p><p>The agent draws, Promptline checks the design and shows it in 3D, and xTool Studio runs the machine.</p></li>
+<li><p><span><a href="#repo-blueprint"><strong>Repo Blueprint</strong></a></span> <span><strong>every repository</strong></span> <span><a href="https://dennis-otto.github.io/repo-blueprint/dashboard/"><strong>Dashboard</strong></a></span></p><p>The blueprint makes and updates every repository, the <a href="#issue-assistant">Issue assistant</a> triages its issues, and <a href="#repo-pager">Repo Pager</a> tells when it needs its maintainer.</p></li>
+</ul>
+
+The [About page](about.md#together) has the map of all of them, and says who builds them and why.
+
+## Can you trust them? { #trust }
+
+- **The code is open.** Every project is on GitHub under an open-source license, with its tests and its history.
+- **You can check a release yourself.** Each one is signed as it is built. The [Trust page](trust.md) has the commands, and the numbers of every project, such as its test coverage and its security score.
+- **This website doesn't track you.** It sets no cookie and asks no other server while you read, as its [security page](security.md) says.
 
 ## Support
 
-Questions and ideas belong in the repository of each project; vulnerabilities are reported privately, as its security policy describes. If the projects are useful to you, you can [support their development](https://github.com/sponsors/Dennis-Otto).
+Questions and ideas belong in the repository of each project; vulnerabilities are reported privately, as its security policy describes. If the projects are useful to you, you can support their development.
+
+[:octicons-heart-16: Sponsor](https://github.com/sponsors/Dennis-Otto){ .md-button }

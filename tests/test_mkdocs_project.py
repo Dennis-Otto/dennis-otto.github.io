@@ -25,7 +25,6 @@ MOST_LINES = 750
 # as module, function and import. A new one needs its line here and in DEVELOPMENT.md.
 TOOLS_OF_THE_WEBSITE = {
     ("events.py", "on_config", "mkdocs.exceptions"),
-    ("pictures.py", "theme_icons", "material"),
 }
 # What every module of the hooks may import anywhere.
 STANDARD_LIBRARY = sys.stdlib_module_names | {"__future__", "hub"}
@@ -253,30 +252,34 @@ def test_the_script_needs_check_or_write(capsys: pytest.CaptureFixture[str]) -> 
 def test_the_script_lists_the_pictures_for_the_script_that_makes_them(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    # Without a README, which the list doesn't need.
+    # Without a README, which the list doesn't need, and without the drawing of two
+    # projects, such as new ones that have no screenshot yet.
     repository(tmp_path).unlink()
+    file = tmp_path / "projects.toml"
+    before, blueprint = file.read_text(encoding="utf-8").split(
+        'slug = "repo-blueprint"\n'
+    )
+    before, promptline = before.split('slug = "promptline"\n')
+    promptline, rest = promptline.split("[[project]]\n", 1)
+    drawing = re.compile(r"^drawing\..*\n", re.MULTILINE)
+    file.write_text(
+        f'{before}slug = "promptline"\n{drawing.sub("", promptline)}[[project]]\n'
+        f'{rest}slug = "repo-blueprint"\n{drawing.sub("", blueprint)}',
+        encoding="utf-8",
+    )
 
     assert hooks.main(["--pictures"], tmp_path) == 0
 
-    lines = capsys.readouterr().out.splitlines()
     # The social preview of each, on the default branch of its repository.
     raw = "https://raw.githubusercontent.com"
-    assert lines[0] == (
-        "Dennis-Otto/homedarts-for-autodarts "
-        f"{raw}/Dennis-Otto/homedarts-for-autodarts/HEAD/.github/social-preview.png "
-        "docs/images/projects/homedarts-for-autodarts.webp AGPL-3.0-or-later"
-    )
-    assert lines[2] == (
-        "Dennis-Otto/paperless-sync "
-        f"{raw}/Dennis-Otto/paperless-sync/HEAD/.github/social-preview.png "
-        "docs/images/projects/paperless-sync.webp AGPL-3.0-or-later"
-    )
-    assert lines[6] == (
-        "Dennis-Otto/repo-pager "
-        f"{raw}/Dennis-Otto/repo-pager/HEAD/.github/social-preview.png "
-        "docs/images/projects/repo-pager.webp AGPL-3.0-or-later"
-    )
-    assert len(lines) == 8
+    assert capsys.readouterr().out.splitlines() == [
+        "Dennis-Otto/promptline "
+        f"{raw}/Dennis-Otto/promptline/HEAD/.github/social-preview.png "
+        "docs/images/projects/promptline.webp AGPL-3.0-or-later",
+        "Dennis-Otto/repo-blueprint "
+        f"{raw}/Dennis-Otto/repo-blueprint/HEAD/.github/social-preview.png "
+        "docs/images/projects/repo-blueprint.webp MIT-0",
+    ]
 
 
 def test_a_broken_catalog_lists_no_pictures(
@@ -352,7 +355,7 @@ def imports_beyond_the_standard_library(
     return found
 
 
-def test_the_package_imports_the_tools_of_the_website_only_in_the_two_functions_that_need_them() -> (
+def test_the_package_imports_the_tools_of_the_website_only_in_the_function_that_needs_them() -> (
     None
 ):
     # Running the script under -I -S, as the test above does, can't see an import

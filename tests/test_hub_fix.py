@@ -924,8 +924,8 @@ PREVIEW_PAGE = b"""<style>
 
 
 def test_the_bot_checks_the_files_from_which_the_hub_draws_a_picture() -> None:
-    shot = raw("Dennis-Otto/tool", "HEAD", "docs/images/de/shot.png")
-    logo = raw("Dennis-Otto/tool", "HEAD", "docs/logo.svg")
+    shot = raw("Dennis-Otto/tool", "HEAD", "docs/images/shot.png")
+    german = raw("Dennis-Otto/tool", "HEAD", "docs/images/de/shot.png")
     files = Files({shot: b"RIFF"})
 
     assert drift(
@@ -933,32 +933,32 @@ def test_the_bot_checks_the_files_from_which_the_hub_draws_a_picture() -> None:
         repositories=found(listed_repo("tool")),
         files=files,
     ) == [
-        "`tool`: Dennis-Otto/tool has no docs/logo.svg any more, from which the hub "
-        "draws a picture of its card. Correct `drawing` with a file of the "
+        "`tool`: Dennis-Otto/tool has no docs/images/de/shot.png any more, from which "
+        "the hub draws a picture of its card. Correct `drawing` with a file of the "
         "repository."
     ]
     # Without the source of its social preview, there is no color to compare.
-    assert files.asked == [shot, logo, raw("Dennis-Otto/tool", "HEAD", PREVIEW)]
+    assert files.asked == [shot, german, raw("Dennis-Otto/tool", "HEAD", PREVIEW)]
 
 
 def tool_files(page: bytes) -> dict[str, bytes]:
-    """The files from which the hub draws the German picture of the tool, by their
-    addresses on the default branch of its repository: its screenshot, its logo and
-    page as the source of its social preview."""
+    """The files from which the hub draws the pictures of the tool, by their addresses
+    on the default branch of its repository: its screenshots and page as the source of
+    its social preview."""
     return {
         raw("Dennis-Otto/tool", "HEAD", file): content
         for file, content in (
+            ("docs/images/shot.png", b"RIFF"),
             ("docs/images/de/shot.png", b"RIFF"),
-            ("docs/logo.svg", b"<svg/>"),
             (PREVIEW, page),
         )
     }
 
 
 def drawn_with(accent: str, page: bytes) -> list[str]:
-    """What the bot finds for a project whose German picture the hub draws in the
-    light of accent, with its screenshot, its logo and page as the source of its
-    social preview on the default branch of its repository."""
+    """What the bot finds for a project whose pictures the hub draws in the light of
+    accent, with its screenshots and page as the source of its social preview on the
+    default branch of its repository."""
     return drift(
         one_language(image=own_pictures(), drawing=drawing_data(accent=accent)),
         repositories=found(listed_repo("tool")),
@@ -1001,8 +1001,8 @@ def test_a_social_preview_without_an_accent_of_its_own_leaves_the_choice() -> No
 
 
 def green() -> dict[str, Any]:
-    """The tool, with its website in English alone, whose German picture the hub
-    draws in the green of the Paperless apps."""
+    """The tool, with its website in English alone, whose pictures the hub draws in
+    the green of the Paperless apps."""
     return one_language(image=own_pictures(), drawing=drawing_data(accent="#4ade80"))
 
 

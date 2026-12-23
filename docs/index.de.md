@@ -17,23 +17,15 @@ hide:
   - footer
   - path
 hero:
-  lead: "Open-Source-Projekte für das smarte Zuhause, das Dokumentenarchiv, die Werkstatt und die Arbeit auf GitHub. Jedes bringt Tests, signierte Releases, Sicherheitsprüfungen und Bots mit, die sich darum kümmern, und jedes hat eine eigene Website. Die Suche oben findet die Seiten aller Projekte."
-  projects: Zu den Projekten
-  sponsor: Unterstützen
+  heading: Open-Source-Apps für Home Assistant, Nextcloud, Paperless-ngx und xTool
+  lead: "Kostenlose Projekte, die verbinden, was du zu Hause, in der Werkstatt und auf GitHub schon nutzt, jedes mit einer eigenen Anleitung."
+  have: Was hast du?
+  search: "Suchst du etwas Bestimmtes? Die Suche oben findet die Seiten aller Projekte."
 ---
 
 <!-- The groups of the projects with their cards come from projects.toml: .github/mkdocs_project.py puts them in place of the marker below while MkDocs builds the website. -->
 
 <!-- projects -->
-
-## Wie sie zusammengehören { #together }
-
-<!-- The source of the picture is docs/diagrams/how-the-projects-belong-together.de.mmd, which the About page shows as well. -->
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/diagrams/how-the-projects-belong-together.de.dark.svg">
-  <img src="images/diagrams/how-the-projects-belong-together.de.svg" alt="Wie die Projekte zusammengehören: Oben stehen die Werkzeuge für Maintainer. Repo Blueprint macht jedes Repository, auch die des Issue-Assistenten und von Repo Pager, und bringt jedes seiner Releases zu allen; der Issue-Assistent sichtet die Issues jedes Repositorys, Repo Pager meldet, was seinen Maintainer braucht, etwa einen fehlgeschlagenen Lauf, und das Repository-Dashboard zeigt den Stand jedes einzelnen. Darunter stehen die Apps, jede mit dem, womit sie sich verbindet. HomeDarts for Autodarts bringt ein Autodarts-Board in Home Assistant, und Player Switch for Autodarts wechselt die Spieler eines gemeinsamen Boards im Browser. Paperless Sync bringt die Dokumente von Paperless-ngx als Archiv in Nextcloud, und Paperless Unified Search bringt die Suche von Paperless-ngx in die von Nextcloud, wo ein Treffer die Datei öffnet, die Paperless Sync gebracht hat. Promptline lässt Claude Code oder Codex ein Design für einen Laser xTool X1, einen Drucker O1 oder einen Cutter C1 zeichnen, prüft es, baut es in 3D und übergibt es an xTool Studio, das die Maschine steuert.">
-</picture>
 
 ## Neuigkeiten { #whats-new }
 
@@ -41,8 +33,29 @@ hero:
 
 <!-- releases -->
 
-[Alle Releases](releases.md) hat die Notizen der letzten Releases jedes Projekts. Das [Dashboard](https://dennis-otto.github.io/repo-blueprint/dashboard/) zeigt das neueste Release jedes Projekts mit dem Stand seiner Prüfungen und den Zahlen seiner Tests, und der [Feed aller Releases](https://dennis-otto.github.io/repo-blueprint/dashboard/releases.atom) bringt jedes neue in einen Feedreader.
+[Alle Releases](releases.md) hat die Notizen der letzten Releases jedes Projekts, das [Dashboard](https://dennis-otto.github.io/repo-blueprint/dashboard/) den Stand seiner Prüfungen und die Zahlen seiner Tests, und der [Feed aller Releases](https://dennis-otto.github.io/repo-blueprint/dashboard/releases.atom) bringt jedes neue in einen Feedreader.
+
+## Wie sie zusammengehören { #together }
+
+<!-- What each project connects, in the words of the page; docs/about.de.md has the map of all of them as a picture. -->
+
+<ul class="hub-map">
+<li><p><span><strong>Autodarts-Board</strong></span> <span><a href="#homedarts-for-autodarts"><strong>HomeDarts</strong></a></span> <span><strong>Home Assistant</strong></span></p><p>HomeDarts bringt das Board in Home Assistant, und <a href="#player-switch-for-autodarts">Player Switch</a> wechselt, wer an seinem Display spielt.</p></li>
+<li><p><span><strong>Paperless-ngx</strong></span> <span><a href="#paperless-sync"><strong>Paperless Sync</strong></a></span> <span><strong>Nextcloud</strong></span></p><p>Paperless Sync legt jedes Dokument als Datei ab, und <a href="#paperless-unified-search">Paperless Unified Search</a> findet es an den Wörtern, die darin stehen, und öffnet genau diese Datei.</p></li>
+<li><p><span><strong>Claude Code oder Codex</strong></span> <span><a href="#promptline"><strong>Promptline</strong></a></span> <span><strong>xTool Studio</strong></span></p><p>Der Agent zeichnet, Promptline prüft das Design und zeigt es in 3D, und xTool Studio steuert die Maschine.</p></li>
+<li><p><span><a href="#repo-blueprint"><strong>Repo Blueprint</strong></a></span> <span><strong>jedes Repository</strong></span> <span><a href="https://dennis-otto.github.io/repo-blueprint/dashboard/"><strong>Dashboard</strong></a></span></p><p>Der Blueprint macht und aktualisiert jedes Repository, der <a href="#issue-assistant">Issue-Assistent</a> sichtet seine Issues, und <a href="#repo-pager">Repo Pager</a> meldet, wenn es seinen Maintainer braucht.</p></li>
+</ul>
+
+Die Seite [Über](about.md#together) hat die Karte aller Projekte und sagt, wer sie baut und warum.
+
+## Kannst du ihnen vertrauen? { #trust }
+
+- **Der Code ist offen.** Jedes Projekt liegt unter einer Open-Source-Lizenz auf GitHub, mit seinen Tests und seinem Verlauf.
+- **Du kannst ein Release selbst prüfen.** Jedes wird beim Bauen signiert. Die Seite [Vertrauen](trust.md) hat die Befehle dafür und die Zahlen jedes Projekts, etwa seine Testabdeckung und seinen Sicherheitswert.
+- **Diese Website verfolgt dich nicht.** Sie setzt kein Cookie und fragt beim Lesen keinen anderen Server, wie ihre [Sicherheitsseite](security.md) sagt.
 
 ## Unterstützung
 
-Fragen und Ideen gehören ins Repository des jeweiligen Projekts; Sicherheitslücken werden vertraulich gemeldet, wie es dessen Sicherheitsrichtlinie beschreibt. Wenn dir die Projekte nützen, kannst du [ihre Entwicklung unterstützen](https://github.com/sponsors/Dennis-Otto).
+Fragen und Ideen gehören ins Repository des jeweiligen Projekts; Sicherheitslücken werden vertraulich gemeldet, wie es dessen Sicherheitsrichtlinie beschreibt. Wenn dir die Projekte nützen, kannst du ihre Entwicklung unterstützen.
+
+[:octicons-heart-16: Unterstützen](https://github.com/sponsors/Dennis-Otto){ .md-button }

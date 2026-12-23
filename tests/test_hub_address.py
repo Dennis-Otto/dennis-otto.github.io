@@ -236,9 +236,10 @@ def test_llms_txt_of_the_address_lists_every_project() -> None:
         assert project.website["en"] in links
         assert project.start.url["en"] in links
     assert [line for line in text.splitlines() if line.startswith("## ")] == [
-        "## For the smart home and the document archive",
-        "## For the workshop",
-        "## For maintainers on GitHub",
+        "## Play darts with an Autodarts board",
+        "## Keep and find documents in Nextcloud",
+        "## Design for an xTool machine",
+        "## Look after repositories on GitHub",
     ]
     # The dashboard, which has no card of its own, under the card of the blueprint.
     assert (

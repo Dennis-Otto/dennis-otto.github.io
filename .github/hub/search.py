@@ -2,7 +2,8 @@
 after the build, the hooks download the search index of every project website at the
 address and add its pages and sections to the index of this website, each title of a
 page after the short name of its project, such as "HomeDarts › Cricket", and each text
-cut to a short excerpt. A project whose index can't be downloaded stays out of the
+cut to a short excerpt. The dashboard, a project without a website of its own, has an
+entry too. A project whose index can't be downloaded stays out of the
 search until the next build, which never fails for it. The Catalog workflow builds the
 website every day, so that the search follows the projects.
 """
@@ -247,6 +248,31 @@ def websites(catalog: Catalog, site_url: str) -> list[Website]:
         if folder is not None:
             found.setdefault(folder, project)
     return [Website(project, folder) for folder, project in found.items()]
+
+
+def pages_alone(catalog: Catalog, site_url: str) -> list[dict[str, Any]]:
+    """An entry for every project without a documentation whose first button leads to a
+    page at site_url, such as the dashboard, which has no search index of its own: its
+    name, and its summary with its name and its summary in every further language, so
+    that a reader finds it in each. Before every page about it, with twice the boost of
+    the pages that a reader looks for first."""
+    found = []
+    for project in catalog.projects:
+        url = project.start.url[catalog.default]
+        if project.docs is not None or not url.startswith(site_url):
+            continue
+        texts = [project.summary[catalog.default]]
+        for language in catalog.languages[1:]:
+            texts += [f"{project.name[language]}.", project.summary[language]]
+        found.append(
+            {
+                "location": url.removeprefix(site_url),
+                "title": escape(project.name[catalog.default], quote=False),
+                "text": escape(" ".join(texts), quote=False),
+                "boost": 2 * START_BOOST,
+            }
+        )
+    return found
 
 
 def documents(content: bytes, url: str) -> list[dict[str, Any]]:
@@ -536,10 +562,13 @@ def project_search(catalog: Catalog, site_url: str) -> ProjectSearch:
     which the log says without a warning, so that the strict build passes while a
     website is away. The log says how many pages and sections of each website the
     search keeps, so that a drop shows in the log of the build, and so does the
-    summary of the job in GitHub Actions, as a table with a row for each website."""
+    summary of the job in GitHub Actions, as a table with a row for each website. A
+    project without a website of its own, such as the dashboard, has the entry of
+    pages_alone, beside the budget."""
+    alone = pages_alone(catalog, site_url)
     sites = websites(catalog, site_url)
     if not sites:
-        return ProjectSearch([], [], {})
+        return ProjectSearch([], alone, {})
 
     def search(website: Website) -> tuple[list[Entry], list[Guide], str]:
         url = urljoin(site_url, f"{website.folder}{SEARCH_INDEX}")
@@ -621,7 +650,7 @@ def project_search(catalog: Catalog, site_url: str) -> ProjectSearch:
     )
     return ProjectSearch(
         [website.folder for website in sites],
-        kept,
+        [*alone, *kept],
         {
             website.project.slug: its
             for website, (_, its, _) in zip(sites, results, strict=True)
