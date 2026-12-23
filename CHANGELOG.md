@@ -6,6 +6,13 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.13.1](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.13.0...v1.13.1) (2026-12-23)
+
+
+### Bug fixes
+
+* **search:** find the guides before the decision records ([#379](https://github.com/Dennis-Otto/dennis-otto.github.io/issues/379)) ([0ef195a](https://github.com/Dennis-Otto/dennis-otto.github.io/commit/0ef195ab2dc41be83382df50fb322f6e2f66a642))
+
 ## [1.13.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.12.0...v1.13.0) (2026-12-23)
 
 ### Features
