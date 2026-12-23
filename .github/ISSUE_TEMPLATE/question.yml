@@ -1,0 +1,24 @@
+name: Question
+description: Ask how something works or how to set it up.
+labels: [question, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Within a few minutes, the issue assistant posts a first analysis; the maintainer reads every issue as well ([what happens with your issue](https://github.com/Dennis-Otto/dennis-otto.github.io/blob/main/SUPPORT.md#what-happens-with-your-issue)).
+
+        **Never post** tokens, keys, passwords or other personal data.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What do you want to do, and what have you tried?
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues and the documentation.
+          required: true
