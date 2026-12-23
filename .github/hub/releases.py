@@ -190,6 +190,10 @@ NOTES_FIRST = re.compile(r"<(li|p)>(.*?)</\1>", re.DOTALL)
 NOTES_LEAD = re.compile(r"\s*(?:<p>\s*)?<strong>(.*?)</strong>", re.DOTALL)
 REFERENCES = re.compile(r"(?:\s*\((?:#\d+|[0-9a-f]{7,40})\))+$")
 HEADLINE = 120
+# Where the sentence behind a bold lead ends, or the part of it that says enough.
+SENTENCE_END = re.compile(r"[.:;](?=\s|$)")
+# The start and the end of each list and item of the notes.
+NOTES_LISTS = re.compile(r"<(/?)(ul|ol|li)\b")
 # What's new tells a release of maintenance as such, with the text maintenance of
 # [facts] in the language of the page in place of its headline: one whose notes list
 # its pull requests, each an item that ends with the references to its pull request
@@ -344,12 +348,14 @@ def for_users(html: str) -> str:
 
 def headline(notes: str) -> str:
     """The headline of notes, the HTML that the page keeps of the notes of a release,
-    which What's new shows: the bold lead of their first item or paragraph without its
-    colon, when it has more than one word, or else its first sentence without the
-    references to its pull request and its commit, and without a bold lead of one
-    word in front of it, the scope of a commit, which begins it in capitals then,
-    each cut to HEADLINE characters; or nothing for notes without an item or a
-    paragraph."""
+    which What's new and the Releases page show: the bold lead of their first item or
+    paragraph without its colon or its period, when it has more than one word. A lead
+    that asks a question brings the start of the answer along, and one that breaks off
+    at a comma the rest of its sentence. Without such a lead, it is the first sentence
+    without the references to its pull request and its commit, and without a bold lead
+    of one word in front of it, the scope of a commit, which begins it in capitals
+    then. Each is cut to HEADLINE characters, and it is nothing for notes without an
+    item or a paragraph."""
     first = NOTES_FIRST.search(notes)
     if first is None:
         return ""
@@ -357,12 +363,46 @@ def headline(notes: str) -> str:
     lead = NOTES_LEAD.match(first[2])
     if lead is not None:
         bold = plain(lead[1]).rstrip(":").strip()
-        if " " in bold:
-            return cut(bold, HEADLINE)
         rest = REFERENCES.sub("", plain(first[2][lead.end() :])).lstrip(": ")
+        if " " in bold:
+            if bold.endswith(("?", ",")) and rest:
+                bold = f"{bold} {SENTENCE_END.split(rest, maxsplit=1)[0]}"
+            return cut(bold.removesuffix(".").rstrip(","), HEADLINE)
         if rest:
             text = rest[:1].upper() + rest[1:]
     return cut(text.partition(". ")[0].removesuffix("."), HEADLINE)
+
+
+def changes(notes: str) -> int:
+    """How many changes notes, the HTML that the page keeps of the notes of a release,
+    list: the items of their lists, without those of a list inside an item."""
+    depth = found = 0
+    for closes, name in NOTES_LISTS.findall(notes):
+        if name != "li":
+            depth += -1 if closes else 1
+        elif not closes and depth == 1:
+            found += 1
+    return found
+
+
+def folded(release: Release, place: str, texts: dict[str, str]) -> str:
+    """The notes of release folded behind their headline and the number of their
+    changes, with the texts of the facts in the language of the page: the placeholder
+    at place, which the notes replace, opens with a tap, or with the address of the
+    release, for which docs/javascripts/projects.js opens it. A release without notes
+    folds nothing."""
+    if not release.notes:
+        return ""
+    lead = f'<span lang="{NOTES_LANGUAGE}">{escape(release.headline)}</span>'
+    if release.maintenance or not release.headline:
+        lead = escape(texts["maintenance" if release.maintenance else "notes"])
+    number = changes(release.notes)
+    count = escape(texts["changes"].replace("{}", str(number)))
+    more = f' <span class="release-fold__count">{count}</span>' if number > 1 else ""
+    return (
+        f'<details class="release-fold"><summary>{lead}{more}</summary>'
+        f'<div class="release-notes" data-release="{place}"></div></details>'
+    )
 
 
 def scope(item: str) -> str | None:
@@ -637,8 +677,8 @@ def release_history(
     catalog its heading, the place of a release of the data that came out after the
     build, marked UNREAD when the build couldn't read the releases, which a
     repository without a release yet is not, its releases of notes with a
-    heading, their day, their link to GitHub and the placeholder of their notes,
-    and a link to all its releases on GitHub with one to the feed of them."""
+    heading, their day, their link to GitHub and their notes, folded behind their
+    headline, so that the page shows every release at a glance, and a link to all its releases on GitHub with one to the feed of them."""
     texts = {key: text[language] for key, text in catalog.facts.items()}
     projects = [project for project in catalog.projects if project.repo is not None]
     links = "".join(
@@ -667,7 +707,7 @@ def release_history(
                 f"### {short} {tag} {{ #{release_anchor(project, release)} }}",
                 f'<p class="release-meta"><time datetime="{day}" data-ago>{day}</time>'
                 f' · <a href="{escape(release.url)}">{escape(texts["github"])}</a></p>',
-                f'<div class="release-notes" data-release="{place}"></div>',
+                folded(release, place, texts),
             ]
         everything = texts["releases"].replace("{}", short)
         feed = texts["feed"].replace("{}", short)

@@ -9,6 +9,7 @@ import logging
 import urllib.error
 import urllib.request
 from collections.abc import Mapping
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -478,6 +479,25 @@ TOLD = "<li>The Copilot engine works with version 1.0.103 of its command line.</
             'commit/84ffac1">84ffac1</a>)</li></ul>',
             "Hide the form until asked for",
         ),
+        # A lead that is a sentence loses its period, as a headline has none.
+        (
+            "<ul><li><strong>It sets itself up.</strong> Once.</li></ul>",
+            "It sets itself up",
+        ),
+        # A question alone says nothing: the start of its answer comes along.
+        (
+            "<ul><li><strong>Who is next?</strong> The players line up. A tap each."
+            "</li></ul>",
+            "Who is next? The players line up",
+        ),
+        ("<ul><li><strong>Who is next?</strong></li></ul>", "Who is next?"),
+        # A lead that breaks off at a comma goes on to where its sentence pauses.
+        (
+            "<ul><li><strong>A player can leave a match,</strong> not only a "
+            "tournament: the others play on.</li></ul>",
+            "A player can leave a match, not only a tournament",
+        ),
+        ("<ul><li><strong>A match,</strong></li></ul>", "A match"),
         # The scope of a commit, a bold lead of one word, as in the notes of
         # issue-assistant v1.10.6, is no part of the headline.
         (ISSUE_ASSISTANT_1_10_6, "Update the other engines"),
@@ -734,7 +754,7 @@ def test_the_releases_page_has_the_releases_of_every_project_with_a_repo() -> No
     )
     notes: dict[str, tuple[hub.releases.Release, ...]] = {
         "Dennis-Otto/one": (
-            release("v1.0.0", "2026-10-20"),
+            release("v1.0.0", "2026-10-20", "Dark mode"),
             release("v0.9_1", "2026-10-01"),
         ),
     }
@@ -757,10 +777,15 @@ def test_the_releases_page_has_the_releases_of_every_project_with_a_repo() -> No
         ' data-releases="v1.0.0 v0.9_1" data-released="2026-10-20"></div>',
         "### One v1.0.0 { #one-v1-0-0 }",
         meta.format("2026-10-20", "v1.0.0"),
-        '<div class="release-notes" data-release="Dennis-Otto/one@v1.0.0"></div>',
+        '<details class="release-fold"><summary><span lang="en">Dark mode</span>'
+        "</summary>"
+        '<div class="release-notes" data-release="Dennis-Otto/one@v1.0.0"></div>'
+        "</details>",
         "### One v0.9\\_1 { #one-v0-9-1 }",
         meta.format("2026-10-01", "v0.9_1"),
-        '<div class="release-notes" data-release="Dennis-Otto/one@v0.9_1"></div>',
+        '<details class="release-fold"><summary>Changes</summary>'
+        '<div class="release-notes" data-release="Dennis-Otto/one@v0.9_1"></div>'
+        "</details>",
         '<p class="release-all"><a href="https://github.com/Dennis-Otto/one/releases">'
         "All of One on GitHub</a> · "
         '<a href="https://github.com/Dennis-Otto/one/releases.atom"'
@@ -776,6 +801,55 @@ def test_the_releases_page_has_the_releases_of_every_project_with_a_repo() -> No
     ]
 
 
+@pytest.mark.parametrize(
+    ("notes", "expected"),
+    [
+        ("<ul><li>One</li></ul>", 1),
+        # Every list counts, whatever heading it stands below, and an item that holds a
+        # list of its own is one change.
+        (
+            "<h4>Features</h4><ul><li>One<ul><li>a</li><li>b</li></ul></li><li>Two"
+            "</li></ul><h4>Bug fixes</h4><ol><li>Three</li></ol>",
+            3,
+        ),
+        ("<p>In words alone, with a <strong>list</strong> of none.</p>", 0),
+        ("", 0),
+    ],
+)
+def test_the_changes_of_a_release_are_the_items_of_its_lists(
+    notes: str, expected: int
+) -> None:
+    assert hub.releases.changes(notes) == expected
+
+
+def test_the_notes_of_a_release_fold_behind_what_they_are_about() -> None:
+    texts = {
+        key: text["de"] for key, text in hub.reader.read(catalog_data()).facts.items()
+    }
+    listed = replace(
+        release("v1.0.0", "2026-10-20", "Dark <mode>"),
+        notes="<ul><li>One</li><li>Two</li></ul>",
+    )
+    place = '<div class="release-notes" data-release="x@v1.0.0"></div></details>'
+
+    # The headline is in the language of the notes, the rest in that of the page.
+    assert hub.releases.folded(listed, "x@v1.0.0", texts) == (
+        '<details class="release-fold"><summary>'
+        '<span lang="en">Dark &lt;mode&gt;</span>'
+        ' <span class="release-fold__count">2 Neuerungen</span></summary>' + place
+    )
+    upkeep = replace(listed, maintenance=True, notes="<ul><li>One</li></ul>")
+    assert hub.releases.folded(upkeep, "x@v1.0.0", texts) == (
+        f'<details class="release-fold"><summary>Pflege</summary>{place}'
+    )
+    # Notes that give no headline still say what a tap shows, and none fold nothing.
+    unnamed = replace(listed, headline="", notes="<h4>Only a heading</h4>")
+    assert hub.releases.folded(unnamed, "x@v1.0.0", texts) == (
+        f'<details class="release-fold"><summary>Neues</summary>{place}'
+    )
+    assert hub.releases.folded(replace(listed, notes=""), "x@v1.0.0", texts) == ""
+
+
 def test_the_releases_and_what_s_new_escape_the_texts_of_the_catalog() -> None:
     data = catalog_data(entry(short={"en": 'A <b> & "c"', "de": "Werkzeug"}))
     data["facts"]["projects"]["en"] = 'All "projects"'
@@ -783,8 +857,12 @@ def test_the_releases_and_what_s_new_escape_the_texts_of_the_catalog() -> None:
     data["facts"]["releases"]["en"] = "Every one of {} & more"
     data["facts"]["feed"]["en"] = "<{}>"
     data["facts"]["maintenance"]["en"] = "<Upkeep>"
+    data["facts"]["changes"]["en"] = "<{}>"
     catalog = hub.reader.read(data)
-    tagged = release("v1.0.0", "2026-10-20", repo="x/y", maintenance=True)
+    tagged = replace(
+        release("v1.0.0", "2026-10-20", repo="x/y", maintenance=True),
+        notes="<ul><li>One</li><li>Two</li></ul>",
+    )
     notes: dict[str, tuple[hub.releases.Release, ...]] = {"Dennis-Otto/tool": (tagged,)}
 
     history = hub.releases.release_history(catalog, "en", notes)
@@ -796,6 +874,8 @@ def test_the_releases_and_what_s_new_escape_the_texts_of_the_catalog() -> None:
     assert ">On &lt;GitHub&gt;</a></p>" in history
     assert f">Every one of {name} &amp; more</a>" in history
     assert f">&lt;{name}&gt;</a></p>" in history
+    assert "<summary>&lt;Upkeep&gt; <span" in history
+    assert ">&lt;2&gt;</span></summary>" in history
     assert '<span class="project-news__headline">&lt;Upkeep&gt;</span>' in news
 
 
@@ -1035,6 +1115,8 @@ def test_no_script_or_picture_of_a_release_reaches_the_page(
     html = hooks.on_page_content(markdown, page("en"), settings, None)
 
     notes = html[html.index('<div class="release-notes"') :].split("\n\n")[0]
-    assert notes == '<div class="release-notes" lang="en"><p>Fixed</p>link</div>'
+    assert notes == (
+        '<div class="release-notes" lang="en"><p>Fixed</p>link</div></details>'
+    )
     for word in ("<script", "<img", "<style", "<iframe", "<svg", "steal", "javascript"):
         assert word not in html, word

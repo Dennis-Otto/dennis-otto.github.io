@@ -141,6 +141,13 @@ class Element {
     this.replaceChildren(String(text));
   }
 
+  get nextElementSibling() {
+    const beside = this.parent.children.filter(
+      (child) => child instanceof Element,
+    );
+    return beside[beside.indexOf(this) + 1] ?? null;
+  }
+
   // The elements below this one, in the order of the document.
   *descendants() {
     for (const child of this.children) {
@@ -196,6 +203,13 @@ class Document extends Element {
 
   createElement(tag) {
     return new Element(tag);
+  }
+
+  getElementById(id) {
+    return (
+      [...this.descendants()].find((node) => node.getAttribute("id") === id) ??
+      null
+    );
   }
 }
 
@@ -1411,10 +1425,16 @@ const browser = (document, globals = {}) => {
     ...globals,
   });
   context.window = context;
+  context.location = { hash: "" };
+  // The listeners of the window, by the type of their event.
+  const listeners = {};
+  context.addEventListener = (type, run) => {
+    listeners[type] = run;
+  };
   vm.runInContext(SOURCE, context, {
     filename: new URL("../docs/javascripts/projects.js", import.meta.url).href,
   });
-  return fetch;
+  return { fetch, listeners, location: context.location };
 };
 
 const settled = () => new Promise((resolve) => setTimeout(resolve, 10));
@@ -1422,7 +1442,7 @@ const settled = () => new Promise((resolve) => setTimeout(resolve, 10));
 test("in the browser, the script follows every page of Material's document$", async () => {
   const pages = [];
   const document = homePage();
-  const fetch = browser(document, {
+  const { fetch } = browser(document, {
     document$: { subscribe: (run) => pages.push(run) },
   });
 
@@ -1442,7 +1462,7 @@ test("in the browser without document$, the script waits for the document", asyn
     readyState: "loading",
     addEventListener: (type, run) => listeners.push([type, run]),
   });
-  const fetch = browser(document);
+  const { fetch } = browser(document);
 
   assert.deepEqual(
     listeners.map(([type]) => type),
@@ -1458,9 +1478,62 @@ test("in the browser without document$, the script waits for the document", asyn
 
 test("in the browser, the script fills a document that is ready at once", async () => {
   const document = Object.assign(homePage(), { readyState: "complete" });
-  const fetch = browser(document);
+  const { fetch } = browser(document);
   await settled();
 
   assert.deepEqual(fetch.asked, [FEED]);
   assert.equal(document.querySelectorAll(".project-news__list").length, 1);
+});
+
+// The Releases page as far as its notes go: each release a heading, its day, and its
+// notes folded behind their headline; one of them has no notes.
+const foldedNotes = () =>
+  new Document(
+    new Element("H2", { id: "tool" }),
+    new Element("H3", { id: "tool-v2-0-0" }),
+    new Element("P", { class: "release-meta" }),
+    new Element("DETAILS", { class: "release-fold" }),
+    new Element("H3", { id: "tool-v1-1-0" }),
+    new Element("P", { class: "release-meta" }),
+    new Element("H3", { id: "tool-v1-0-0" }),
+    new Element("P", { class: "release-meta" }),
+    new Element("DETAILS", { class: "release-fold" }),
+    new Element("H3", { id: "tool-v0-1-0" }),
+    new Element("P", { class: "release-meta" }),
+  );
+
+// Which notes stand open, in the order of the page.
+const opened = (document) =>
+  document
+    .querySelectorAll(".release-fold")
+    .map((notes) => notes.getAttribute("open") !== null);
+
+test("an address that names a release opens its notes, and no other's", () => {
+  for (const [hash, expected] of [
+    ["#tool-v2-0-0", [true, false]],
+    ["#tool-v1-0-0", [false, true]],
+    // A release without notes opens none, neither those of the next one.
+    ["#tool-v1-1-0", [false, false]],
+    ["#tool-v0-1-0", [false, false]],
+    // The heading of a project, an address of no part of the page, and none.
+    ["#tool", [false, false]],
+    ["#gone", [false, false]],
+    ["#", [false, false]],
+    ["", [false, false]],
+  ]) {
+    const document = foldedNotes();
+    projects.unfold(document, hash);
+    assert.deepEqual(opened(document), expected, hash);
+  }
+});
+
+test("in the browser, a link within the page opens the notes of its release too", async () => {
+  const document = Object.assign(foldedNotes(), { readyState: "complete" });
+  const { listeners, location } = browser(document);
+  await settled();
+  assert.deepEqual(opened(document), [false, false]);
+
+  location.hash = "#tool-v1-0-0";
+  listeners.hashchange();
+  assert.deepEqual(opened(document), [false, true]);
 });

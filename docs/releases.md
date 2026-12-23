@@ -12,6 +12,10 @@ template: facts.html
 
 <!-- This page belongs to the project, and docs/releases.de.md is its German translation: change both together. The hooks put the releases of every project in place of the marker below while MkDocs builds the website, with their notes from GitHub. -->
 
-What changed in every project, release by release: the notes of the latest five releases of each, the newest first, in the words of their users, as each project writes them into its changelog; the link of each release to GitHub also lists every pull request that it took in. A release that came out after this page was built shows up below the heading of its project, with a link to its notes on GitHub. The [feed of all releases](https://dennis-otto.github.io/repo-blueprint/dashboard/releases.atom) brings each new one into a feed reader, which also finds it on its own at the address of this page or of the website; to follow one project alone, take the feed of its releases below them, or choose *Watch* › *Custom* › *Releases* in its repository on GitHub. The [dashboard](https://dennis-otto.github.io/repo-blueprint/dashboard/) shows the state of every project.
+What changed in every project, in the words of its users: the latest five releases of each, the newest first. A tap on the headline of a release opens its notes.
+
+- **Follow every project:** the [feed of all releases](https://dennis-otto.github.io/repo-blueprint/dashboard/releases.atom) brings each new one into a feed reader, which also finds it on its own at the address of this page or of the website.
+- **Follow one project:** take the feed below its releases, or choose *Watch* › *Custom* › *Releases* in its repository on GitHub.
+- **Every pull request** of a release is in its notes on GitHub, and the state of every project on the [dashboard](https://dennis-otto.github.io/repo-blueprint/dashboard/).
 
 <!-- release-notes -->

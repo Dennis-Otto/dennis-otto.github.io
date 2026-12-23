@@ -537,6 +537,65 @@ async function language(page, hub) {
   );
 }
 
+/** The Releases page shows every release at a glance, its notes folded behind their
+ * headline, and opens those of the release that an address names: the one that What's new
+ * of the home page leads to, and one from the table of contents or the search, whose link
+ * stays on the page. A tap folds them again. */
+async function releaseNotes(page, hub) {
+  await must(page.goto(hub.address), `The page ${hub.address} doesn't load`);
+  const news = page.locator(".project-news__list li[data-release]");
+  if ((await news.count()) === 0) {
+    // The build couldn't read the releases, of which scripts/check-site.sh warns.
+    return;
+  }
+  const href = await news.first().locator("a").getAttribute("href");
+  const address = new URL(href, hub.address).href;
+  await must(page.goto(address), `The page ${address} doesn't load`);
+  const open = () =>
+    page.locator(".release-fold[open]").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        let heading = node;
+        while (heading && heading.tagName !== "H3") {
+          heading = heading.previousElementSibling;
+        }
+        return heading?.id ?? "";
+      }),
+    );
+  const anchor = new URL(address).hash.slice(1);
+  await must(
+    page.locator(".release-fold[open]").waitFor({ timeout: WAIT }),
+    `The notes of ${anchor} stay folded at ${address}, where What's new leads to: unfold() of ` +
+      "docs/javascripts/projects.js opens the notes below the heading that the address names.",
+  );
+  const first = await open();
+  expect(
+    first.length === 1 && first[0] === anchor,
+    `At ${address}, the notes of ${first.join(", ") || "no release"} are open, not those of ${anchor} alone.`,
+  );
+  await must(
+    page.locator(".release-fold[open] > summary").click(),
+    "The headline of the open notes takes no tap: docs/stylesheets/extra.css draws it.",
+  );
+  expect(
+    (await open()).length === 0,
+    `A tap on the headline of ${anchor} doesn't fold its notes again.`,
+  );
+  const other = await page
+    .locator("h3:has(~ .release-fold)")
+    .evaluateAll((nodes) => nodes.map((node) => node.id));
+  const next = other.find((id) => id !== anchor);
+  if (next !== undefined) {
+    await page.evaluate((id) => {
+      window.location.hash = id;
+    }, next);
+    await must(
+      page.locator(".release-fold[open]").waitFor({ timeout: WAIT }),
+      `A link within the page to ${next} leaves its notes folded: docs/javascripts/projects.js ` +
+        "listens to hashchange for it.",
+    );
+  }
+}
+
 /** The home page shows no path above its hero, in each language, and the path of
  * every other page starts with the name of the website, which the hero of the home
  * page has above its heading, and has no two crumbs that lead to the same page. */
@@ -805,6 +864,11 @@ export const SCENARIOS = [
     id: "language",
     title: "The language switch leads to the German home page",
     run: language,
+  },
+  {
+    id: "release-notes",
+    title: "The Releases page opens the notes that an address names",
+    run: releaseNotes,
   },
   {
     id: "path",

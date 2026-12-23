@@ -8,6 +8,8 @@
 // without a new build of the website. It also tells the day of every release as the
 // time since, such as "3 days ago". Without the data, as in a preview of the website,
 // or without the script, every card and every cell keeps what the build put into it.
+// And it opens the notes of the release that the address names, which the Releases page
+// folds behind their headline.
 //
 // .github/mkdocs_project.py writes the parts that it fills, with the texts of
 // [facts] in projects.toml in the language of the page, where {} stands for a value:
@@ -384,6 +386,22 @@
     }
   };
 
+  // The Releases page folds the notes of each release behind their headline. An address
+  // that names a release, such as a link of What's new, of the search or of the table of
+  // contents, opens its notes, which stand between its heading and the next one.
+  const unfold = (document, hash) => {
+    let node = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    if (node?.tagName !== "H3") {
+      return;
+    }
+    do {
+      node = node.nextElementSibling;
+    } while (node && !/^(?:H[1-6]|DETAILS)$/.test(node.tagName));
+    if (node?.tagName === "DETAILS") {
+      node.setAttribute("open", "");
+    }
+  };
+
   // Every day of a release on the page as the time since, such as "3 days ago", in
   // the language of the page, with the day itself as its title.
   const times = (document, locale, now) => {
@@ -503,14 +521,28 @@
     render(document, place, await load(fetch, place), now);
   };
 
-  const api = { SCHEMA, ago, duration, facts, newest, score, share, start };
+  const api = {
+    SCHEMA,
+    ago,
+    duration,
+    facts,
+    newest,
+    score,
+    share,
+    start,
+    unfold,
+  };
   if (typeof module === "object" && module.exports) {
     module.exports = api;
   } else {
     // With Material's document$, which follows each page that its instant loading
     // brings, or once the document is ready.
-    const run = () =>
-      start(document, (...args) => window.fetch(...args), new Date());
+    const open = () => unfold(document, window.location.hash);
+    const run = () => {
+      open();
+      return start(document, (...args) => window.fetch(...args), new Date());
+    };
+    window.addEventListener("hashchange", open);
     if (window.document$) {
       window.document$.subscribe(run);
     } else if (document.readyState === "loading") {
