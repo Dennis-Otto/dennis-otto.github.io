@@ -6,6 +6,13 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.14.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.13.1...v1.14.0) (2026-12-23)
+
+
+### Features
+
+* the Releases page shows every release at a glance ([#383](https://github.com/Dennis-Otto/dennis-otto.github.io/issues/383)) ([9eb7137](https://github.com/Dennis-Otto/dennis-otto.github.io/commit/9eb7137348e5e698f81668fc97f2f635c11a37e5))
+
 ## [1.13.1](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.13.0...v1.13.1) (2026-12-23)
 
 ### Bug fixes
