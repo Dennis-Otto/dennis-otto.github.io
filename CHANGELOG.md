@@ -8,10 +8,9 @@ the next release, or lists the pull requests when there is none.
 
 ## [1.13.1](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.13.0...v1.13.1) (2026-12-23)
 
-
 ### Bug fixes
 
-* **search:** find the guides before the decision records ([#379](https://github.com/Dennis-Otto/dennis-otto.github.io/issues/379)) ([0ef195a](https://github.com/Dennis-Otto/dennis-otto.github.io/commit/0ef195ab2dc41be83382df50fb322f6e2f66a642))
+- **The search finds the guides before the decision records:** *checkout* led to two decision records about the software first, and only then to the guide to a game of darts. What is written for the maintainers, such as decision records and changelogs, now comes after every other page.
 
 ## [1.13.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.12.0...v1.13.0) (2026-12-23)
 
