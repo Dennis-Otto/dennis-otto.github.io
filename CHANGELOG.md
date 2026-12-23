@@ -6,6 +6,13 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.13.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.12.0...v1.13.0) (2026-12-23)
+
+
+### Features
+
+* the home page asks what you have, and every card shows the product itself ([#374](https://github.com/Dennis-Otto/dennis-otto.github.io/issues/374)) ([72c2f7f](https://github.com/Dennis-Otto/dennis-otto.github.io/commit/72c2f7f032d4b1f72b1c76e571148612e21f5746))
+
 ## [1.12.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.11.0...v1.12.0) (2026-12-22)
 
 ### Features
