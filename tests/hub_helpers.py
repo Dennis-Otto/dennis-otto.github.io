@@ -142,6 +142,8 @@ def facts_data() -> dict[str, Any]:
         "github": {"en": "On GitHub", "de": "Auf GitHub"},
         "releases": {"en": "All of {} on GitHub", "de": "Alle von {} auf GitHub"},
         "feed": {"en": "Feed of {}", "de": "Feed von {}"},
+        "changes": {"en": "{} changes", "de": "{} Neuerungen"},
+        "notes": {"en": "Changes", "de": "Neues"},
         "maintenance": {"en": "Upkeep", "de": "Pflege"},
     }
 

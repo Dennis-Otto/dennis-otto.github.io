@@ -290,7 +290,7 @@ def test_the_check_of_the_built_website_has_two_parts() -> None:
     ]
 
 
-def test_the_browser_tests_have_ten_scenarios() -> None:
+def test_the_browser_tests_have_these_scenarios() -> None:
     assert scenarios() == [
         "The search finds a project website",
         "The old addresses lead to the new folder",
@@ -299,6 +299,7 @@ def test_the_browser_tests_have_ten_scenarios() -> None:
         "The hero leads to every group on the first screen",
         "The cards show sharp pictures and their buttons on one line",
         "The language switch leads to the German home page",
+        "The Releases page opens the notes that an address names",
         "The path names the website first and no page twice",
         "Reading a page asks no other server",
         "The browser keeps only what the security page names",

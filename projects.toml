@@ -192,6 +192,9 @@ label.de = "Funktioniert mit {}"
 #             with {} where its short name goes
 #   feed      the link beside it to the feed of its releases on GitHub, which
 #             follows that project alone, with {} where its short name goes
+#   changes   how many changes a release lists, behind the headline of its notes, with
+#             {} where the number goes
+#   notes     what stands there for a release whose notes give no headline
 #   maintenance
 #             the text of What's new in place of the headline of the notes of a
 #             release of maintenance alone, whose pull requests change only the
@@ -225,6 +228,10 @@ releases.en = "All releases of {} on GitHub"
 releases.de = "Alle Releases von {} auf GitHub"
 feed.en = "Feed of the releases of {}"
 feed.de = "Feed der Releases von {}"
+changes.en = "{} changes"
+changes.de = "{} Änderungen"
+notes.en = "What changed"
+notes.de = "Was sich geändert hat"
 maintenance.en = "Maintenance release"
 maintenance.de = "Wartungsrelease"
 
