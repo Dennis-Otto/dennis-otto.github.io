@@ -6,6 +6,12 @@ the next release, or lists the pull requests when there is none.
 
 ## Unreleased
 
+## [1.14.1](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.14.0...v1.14.1) (2026-12-28)
+
+### Bug fixes
+
+* **deps:** let refresh pip-compile outputs pass ([#397](https://github.com/Dennis-Otto/dennis-otto.github.io/issues/397)) ([2b4692d](https://github.com/Dennis-Otto/dennis-otto.github.io/commit/2b4692dae6a736d06bc372bb164b945992a48d71))
+
 ## [1.14.0](https://github.com/Dennis-Otto/dennis-otto.github.io/compare/v1.13.1...v1.14.0) (2026-12-23)
 
 ### Features
