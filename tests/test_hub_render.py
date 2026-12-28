@@ -4,6 +4,7 @@ tables of the READMEs.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import logging
 import re
@@ -122,7 +123,7 @@ def test_a_card_without_a_second_button_has_one_button() -> None:
 
 def test_a_card_without_a_picture_starts_with_its_heading() -> None:
     project = hub.reader.read(catalog_data()).projects[0]
-    plain = hub.catalog.Project(**{**project.__dict__, "picture": None})
+    plain = dataclasses.replace(project, picture=None)
 
     card = hub.render.card(plain, "en", None)
 
